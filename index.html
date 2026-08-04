@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Langoua - Racines et mémoire du Cameroun</title>
+<meta name="description" content="Langoua rassemble votre arbre généalogique et l'histoire du Cameroun dans un même geste. Construisez votre lignée, interrogez la mémoire collective.">
+<link rel="icon" type="image/png" href="assets/logo_langoua_mark.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Aller au contenu principal</a>
+
+<!-- ================= HEADER ================= -->
+<header id="siteHeader">
+  <div class="wrap nav-inner">
+    <a href="#top" class="brand">
+      <img src="assets/logo_langoua.png" alt="" class="brand-mark" width="34" height="32">
+      <span>Langoua</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#arbre">Arbre</a>
+      <a href="#dialogue">Mémoire vivante</a>
+      <a href="#mission">Mission</a>
+      <a href="#notify">Rejoindre</a>
+    </nav>
+    <button class="btn btn-line" id="notifyBtnNav">Être notifié</button>
+  </div>
+</header>
+
+<main id="main-content" id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero__weave" aria-hidden="true"></div>
+    <div class="wrap hero__inner">
+      <p class="eyebrow"><span class="eyebrow__mark">✦</span> Une mémoire familiale, une mémoire nationale</p>
+      <h1 class="hero__title">
+        Ce que racontaient<br>
+        nos <em>grands-parents</em><br>
+        ne doit pas <span class="underline-brush">s'éteindre</span>.
+      </h1>
+      <p class="hero__sub">
+        Langoua relie votre arbre généalogique aux archives historiques du Cameroun.
+        Vous plantez vos racines ; la mémoire collective vous répond.
+      </p>
+      <div class="hero__actions">
+        <a href="#arbre" class="btn btn-solid">Planter mon premier ancêtre</a>
+        <a href="#dialogue" class="btn btn-ghost">Interroger la mémoire ↓</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FRISE (séparateur tissé) ================= -->
+  <div class="frieze" role="separator" aria-hidden="true">
+    <div class="frieze__row"></div>
+  </div>
+
+  <!-- ================= ARBRE GÉNÉALOGIQUE , démo interactive ================= -->
+  <section class="arbre" id="arbre">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-num">Premier geste</span>
+        <h2>Faites pousser votre lignée.</h2>
+        <p>Ajoutez un ancêtre, une branche apparaît. Essayez , rien n'est encore enregistré, c'est un aperçu du geste réel.</p>
+      </div>
+
+      <div class="arbre__stage">
+        <div class="arbre__canvas-wrap">
+          <svg class="arbre__canvas" id="treeCanvas" viewBox="0 0 640 460" role="img" aria-label="Arbre généalogique en construction">
+            <g id="treeBranches"></g>
+            <g id="treeNodes"></g>
+          </svg>
+        </div>
+
+        <form class="arbre__form" id="treeForm">
+          <label class="field">
+            <span>Prénom de l'ancêtre</span>
+            <input type="text" id="ancestorName" placeholder="ex. Ngo Bella" maxlength="24" required>
+          </label>
+          <label class="field">
+            <span>Lien de parenté</span>
+            <select id="ancestorRelation">
+              <option value="parent">Parent</option>
+              <option value="grandparent">Grand-parent</option>
+              <option value="sibling">Frère / Sœur</option>
+              <option value="child">Enfant</option>
+            </select>
+          </label>
+          <label class="field field--radio-group">
+            <span>Visibilité</span>
+            <span class="radio-row">
+              <label class="radio-pill"><input type="radio" name="visibility" value="private" checked><span>Privé</span></label>
+              <label class="radio-pill"><input type="radio" name="visibility" value="public"><span>Public</span></label>
+            </span>
+          </label>
+          <button type="submit" class="btn btn-solid">Ajouter à l'arbre</button>
+          <button type="button" class="btn btn-text" id="resetTree">Recommencer</button>
+          <p class="arbre__hint" id="treeHint">L'arbre commence toujours par vous , au centre.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FRISE ================= -->
+  <div class="frieze frieze--reverse" role="separator" aria-hidden="true">
+    <div class="frieze__row"></div>
+  </div>
+
+  <!-- ================= DIALOGUE AVEC LA MÉMOIRE , démo interactive ================= -->
+  <section class="dialogue" id="dialogue">
+    <div class="wrap">
+      <div class="section-head section-head--light">
+        <span class="section-num">Second geste</span>
+        <h2>Interrogez la mémoire collective.</h2>
+        <p>Posez une question à la mémoire de Langoua , nourrie des archives de musées et des lignées rendues publiques.</p>
+      </div>
+
+      <div class="dialogue__stage">
+        <div class="dialogue__panel" id="dialoguePanel" aria-live="polite">
+          <div class="dialogue__msg dialogue__msg--system">
+            <span class="dialogue__avatar">✦</span>
+            <p>Je peux vous parler des royaumes bamoun, de la résistance à la colonisation, des routes commerçantes trans-saharien­nes ou des figures locales que vous me citerez. Que voulez-vous savoir ?</p>
+          </div>
+        </div>
+
+        <div class="dialogue__suggestions" id="dialogueSuggestions">
+          <button class="chip" data-q="Qui était le roi Njoya ?">Qui était le roi Njoya ?</button>
+          <button class="chip" data-q="Que s'est-il passé à Foumban ?">Que s'est-il passé à Foumban ?</button>
+          <button class="chip" data-q="Comment reconstituer un arbre ancien ?">Reconstituer un arbre ancien ?</button>
+        </div>
+
+        <form class="dialogue__form" id="dialogueForm">
+          <input type="text" id="dialogueInput" placeholder="Posez votre question…" maxlength="140" autocomplete="off">
+          <button type="submit" class="btn btn-solid">Demander</button>
+        </form>
+        <p class="dialogue__note">Aperçu de démonstration , les réponses ci-dessus illustrent le ton de Langoua, la vraie IA s'appuiera sur les archives des musées partenaires.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MISSION ================= -->
+  <section class="mission" id="mission">
+    <div class="wrap mission__inner">
+      <span class="section-num">Pourquoi Langoua</span>
+      <p class="mission__text">
+        On ne construit pas un avenir sur une mémoire trouée. <span class="rv">Langoua est né d'un constat</span> :
+        les récits de nos aînés se perdent plus vite que les archives ne se numérisent.
+        <span class="rv">Chaque arbre planté nourrit la mémoire commune</span> , chaque question posée
+        à l'histoire du pays redonne un visage à celles et ceux que l'école ne cite pas toujours.
+      </p>
+      <div class="mission__grid">
+        <div class="mission__col">
+          <span class="mission__col-num">01</span>
+          <h3>Élèves &amp; enseignants</h3>
+          <p>Un outil vivant pour explorer l'histoire nationale au-delà du manuel.</p>
+        </div>
+        <div class="mission__col">
+          <span class="mission__col-num">02</span>
+          <h3>Familles</h3>
+          <p>Retracer une lignée, fixer les noms avant qu'ils ne s'effacent des mémoires.</p>
+        </div>
+        <div class="mission__col">
+          <span class="mission__col-num">03</span>
+          <h3>Chercheurs</h3>
+          <p>Un accès structuré aux récits familiaux consentis, croisés aux archives.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= NOTIFY ================= -->
+  <section class="notify" id="notify">
+    <div class="wrap notify__inner">
+      <span class="section-num">Bientôt</span>
+      <h2>L'arbre grandit encore.</h2>
+      <p>Laissez votre adresse : vous serez prévenu·e dès l'ouverture de Langoua, avant tout le monde.</p>
+
+      <form id="notifyForm" class="notify__form" action="https://formspree.io/f/manbkqrj" method="POST">
+        <input type="email" name="email" id="notifyEmail" placeholder="votre@email.com" required>
+        <button type="submit" class="btn btn-solid">Me tenir informé</button>
+      </form>
+      <p class="notify__status" id="notifyStatus" role="status"></p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <span>© <span id="year"></span> Langoua , Racines et mémoire du Cameroun</span>
+      <a href="#top" class="footer__top">Remonter ↑</a>
+    </div>
+  </footer>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="main.js"></script>
+</body>
+</html>
