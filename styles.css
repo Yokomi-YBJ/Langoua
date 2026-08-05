@@ -193,75 +193,79 @@ header#siteHeader{
 
 /* ============ ARBRE (family tree demo) ============ */
 .arbre{padding:clamp(64px,9vw,110px) 0;}
-.arbre__stage{
-  display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(24px,4vw,48px);
-  align-items:start;
-}
+.arbre__stage{display:flex;flex-direction:column;gap:1rem;}
 .arbre__canvas-wrap{
+  position:relative;
   background:var(--cream-deep);
   border:1.5px solid var(--wood-line);
   border-radius:18px;
-  padding:clamp(12px,2vw,24px);
-  aspect-ratio:640/460;
+  height:clamp(360px,52vw,560px);
+  overflow:hidden;
 }
-.arbre__canvas{width:100%;height:100%;display:block;}
+.arbre__canvas{width:100%;height:100%;display:block;cursor:grab;}
+.arbre__canvas:active{cursor:grabbing;}
 
-.arbre__form{
-  background:var(--wood);
-  color:var(--cream);
-  border-radius:18px;
-  padding:clamp(22px,3vw,34px);
-  display:flex;flex-direction:column;gap:1.1rem;
+.arbre__zoom-controls{
+  position:absolute;right:14px;bottom:14px;z-index:2;
+  display:flex;flex-direction:column;gap:6px;
 }
-.field{display:flex;flex-direction:column;gap:.5rem;font-size:.85rem;font-weight:600;color:var(--cream-deep);}
-.field input[type="text"], .field select{
-  background:var(--wood-soft);border:1.5px solid rgba(242,230,204,0.16);
-  border-radius:10px;padding:.75rem .9rem;color:var(--cream);font-size:.98rem;font-weight:400;
-  transition:border-color .25s var(--ease);
+.arbre__zoom-btn{
+  width:34px;height:34px;border-radius:9px;
+  background:var(--cream);border:1.5px solid var(--wood-line);
+  color:var(--wood);font-size:1.05rem;line-height:1;font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .2s var(--ease), background .2s var(--ease);
 }
-.field input[type="text"]:focus, .field select:focus{border-color:var(--terracotta);}
-.field select{appearance:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23F2E6CC' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:right .9rem center;
-}
-.radio-row{display:flex;gap:.6rem;margin-top:.1rem;}
-.radio-pill{
-  position:relative;flex:1;
-}
-.radio-pill input{position:absolute;opacity:0;inset:0;cursor:pointer;}
-.radio-pill span{
-  display:block;text-align:center;padding:.55rem .5rem;border-radius:100px;
-  border:1.5px solid rgba(242,230,204,0.2);font-weight:500;font-size:.85rem;
-  transition:background .25s var(--ease), border-color .25s var(--ease);
-}
-.radio-pill input:checked + span{background:var(--terracotta);border-color:var(--terracotta);color:var(--cream);}
-.radio-pill input:focus-visible + span{outline:2px solid var(--terracotta);outline-offset:2px;}
+.arbre__zoom-btn:hover{border-color:var(--terracotta);background:#fff;}
+.arbre__zoom-btn--reset{font-size:.9rem;}
 
-.arbre__hint{font-size:.82rem;color:var(--cream-deep);opacity:.75;font-weight:400;margin-top:-.3rem;}
+.arbre__hint{font-size:.82rem;color:var(--wood-soft);opacity:.75;font-weight:400;}
 
-/* SVG tree node/branch styling injected via JS uses these classes */
-.tree-branch{
-  stroke:var(--ocher);stroke-width:2;fill:none;
-  stroke-dasharray:200;stroke-dashoffset:200;
-  animation:drawBranch .7s var(--ease-soft) forwards;
+/* ---- D3 rendered nodes/links: rectangular cards + right-angle "elbow"
+   connectors, matching the classic D3.js family-tree layout referenced. ---- */
+.tree-link{
+  fill:none;
+  stroke:var(--ocher);
+  stroke-width:1.5;
 }
-@keyframes drawBranch{to{stroke-dashoffset:0;}}
-.tree-node{
-  transform-origin:center;
-  animation:popNode .5s var(--ease-soft) backwards;
+.tree-spouse-link{
+  fill:none;
+  stroke:var(--ocher);
+  stroke-width:1.5;
 }
-@keyframes popNode{
-  from{transform:scale(0);opacity:0;}
-  to{transform:scale(1);opacity:1;}
+.tree-card{
+  fill:var(--cream);
+  stroke:var(--wood-line);
+  stroke-width:1.3;
 }
-.tree-node circle{stroke-width:2;}
-.tree-node text{
-  font-family:var(--sans);font-size:11px;font-weight:600;fill:var(--wood);
+.tree-card--root{
+  fill:var(--terracotta);
+  stroke:var(--terracotta-deep);
+}
+.tree-card--empty{
+  fill:none;
+  stroke:var(--wood-line);
+  stroke-dasharray:3 3;
+}
+.tree-label{
+  font-family:var(--sans);
+  font-size:12px;
+  font-weight:600;
+  fill:var(--wood);
   text-anchor:middle;
+  dominant-baseline:middle;
+  pointer-events:none;
+  user-select:none;
 }
-.tree-node--root circle{fill:var(--terracotta);stroke:var(--terracotta-deep);}
-.tree-node--root text{fill:var(--cream);}
-.tree-node--added circle{fill:var(--cream);stroke:var(--ocher);}
+.tree-label--root{fill:var(--cream);}
+.tree-sublabel{
+  font-family:var(--mono);
+  font-size:9px;
+  fill:var(--wood-soft);
+  text-anchor:middle;
+  pointer-events:none;
+  user-select:none;
+}
 
 /* ============ DIALOGUE (AI memory demo) ============ */
 .dialogue{background:var(--wood);color:var(--cream);padding:clamp(64px,9vw,110px) 0;}
@@ -393,7 +397,6 @@ header#siteHeader{
 /* ============ RESPONSIVE ============ */
 @media (max-width:900px){
   .nav-links{display:none;}
-  .arbre__stage{grid-template-columns:1fr;}
   .mission__grid{grid-template-columns:1fr;}
 }
 

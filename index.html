@@ -67,38 +67,17 @@
       </div>
 
       <div class="arbre__stage">
-        <div class="arbre__canvas-wrap">
-          <svg class="arbre__canvas" id="treeCanvas" viewBox="0 0 640 460" role="img" aria-label="Arbre généalogique en construction">
-            <g id="treeBranches"></g>
-            <g id="treeNodes"></g>
+        <div class="arbre__canvas-wrap" id="treeCanvasWrap">
+          <svg class="arbre__canvas" id="treeCanvas" role="img" aria-label="Arbre généalogique, exemple illustratif">
+            <g id="treeRoot"></g>
           </svg>
+          <div class="arbre__zoom-controls" aria-hidden="true">
+            <button type="button" class="arbre__zoom-btn" id="treeZoomIn" aria-label="Zoomer">+</button>
+            <button type="button" class="arbre__zoom-btn" id="treeZoomOut" aria-label="Dézoomer">−</button>
+            <button type="button" class="arbre__zoom-btn arbre__zoom-btn--reset" id="treeZoomReset" aria-label="Recentrer">⤾</button>
+          </div>
         </div>
-
-        <form class="arbre__form" id="treeForm">
-          <label class="field">
-            <span>Prénom de l'ancêtre</span>
-            <input type="text" id="ancestorName" placeholder="ex. Ngo Bella" maxlength="24" required>
-          </label>
-          <label class="field">
-            <span>Lien de parenté</span>
-            <select id="ancestorRelation">
-              <option value="parent">Parent</option>
-              <option value="grandparent">Grand-parent</option>
-              <option value="sibling">Frère / Sœur</option>
-              <option value="child">Enfant</option>
-            </select>
-          </label>
-          <label class="field field--radio-group">
-            <span>Visibilité</span>
-            <span class="radio-row">
-              <label class="radio-pill"><input type="radio" name="visibility" value="private" checked><span>Privé</span></label>
-              <label class="radio-pill"><input type="radio" name="visibility" value="public"><span>Public</span></label>
-            </span>
-          </label>
-          <button type="submit" class="btn btn-solid">Ajouter à l'arbre</button>
-          <button type="button" class="btn btn-text" id="resetTree">Recommencer</button>
-          <p class="arbre__hint" id="treeHint">L'arbre commence toujours par vous , au centre.</p>
-        </form>
+        <p class="arbre__hint">Exemple illustratif , déplacez et zoomez pour explorer. Les données réelles remplaceront cette lignée fictive une fois votre arbre créé.</p>
       </div>
     </div>
   </section>
@@ -196,6 +175,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://d3js.org/d3.v7.min.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

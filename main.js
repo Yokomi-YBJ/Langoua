@@ -58,162 +58,279 @@ function toast(msg){
 })();
 
 /* ======================================================
-   ARBRE GÉNÉALOGIQUE , interactive SVG demo
-   A hand-drawn branching tree: each new ancestor grows a
-   branch from the nearest existing node, not a generic
-   card grid. Purely client-side, nothing persisted.
+   ARBRE GÉNÉALOGIQUE , D3.js hierarchical family tree
+   Reproduces the classic "D3.js family tree" layout style:
+   - generations stacked top to bottom (d3.tree)
+   - spouses drawn as adjacent cards joined by a short link
+   - children dropping from the midpoint between the two
+     parents, connected with right-angle "elbow" links
+   - rectangular cards, thin borders, centered labels
+   - an empty dashed placeholder card for a childless couple
+   - wheel-zoom + drag-to-pan via d3-zoom
+   Data is fictional and lives only in this file (FAMILY_DATA).
 ====================================================== */
 (function(){
-  const form = document.getElementById('treeForm');
-  const nameInput = document.getElementById('ancestorName');
-  const relationSelect = document.getElementById('ancestorRelation');
-  const resetBtn = document.getElementById('resetTree');
-  const hint = document.getElementById('treeHint');
-  const branchesG = document.getElementById('treeBranches');
-  const nodesG = document.getElementById('treeNodes');
-  if(!form || !branchesG || !nodesG) return;
-
-  const CENTER = {x:320, y:230};
-  const NODE_R = 26;
-
-  // direction angles (radians) tried in order to place a new node without overlap,
-  // biased by relation type so grandparents go up, children go down, etc.
-  const ANGLE_BIAS = {
-    grandparent: [-100, -80, -120, -60],
-    parent:      [-70, -50, -90, -30],
-    sibling:     [0, 20, -20, 40],
-    child:       [80, 100, 60, 120]
-  };
-
-  let nodes = [{ id:'root', x:CENTER.x, y:CENTER.y, label:'Vous', root:true }];
-  let idCounter = 0;
-
-  function degToRad(d){ return d * Math.PI / 180; }
-
-  function findParentNode(){
-    // attach to the root for the demo , keeps the tree legible at small scale
-    return nodes[0];
+  if(typeof d3 === 'undefined'){
+    console.warn('Langoua: D3.js n\'a pas pu être chargé , la démonstration de l\'arbre est indisponible.');
+    return;
   }
 
-  function placeNode(relation){
-    const parent = findParentNode();
-    const angles = ANGLE_BIAS[relation] || ANGLE_BIAS.parent;
-    const dist = relation === 'sibling' ? 150 : 150 + Math.min(nodes.length * 6, 40);
+  const svgEl = document.getElementById('treeCanvas');
+  const wrapEl = document.getElementById('treeCanvasWrap');
+  const rootG = document.getElementById('treeRoot');
+  if(!svgEl || !wrapEl || !rootG) return;
 
-    for(const deg of angles){
-      const rad = degToRad(deg);
-      const x = parent.x + Math.cos(rad) * dist;
-      const y = parent.y + Math.sin(rad) * dist;
-      const clamped = {
-        x: Math.max(NODE_R + 6, Math.min(640 - NODE_R - 6, x)),
-        y: Math.max(NODE_R + 6, Math.min(460 - NODE_R - 6, y))
-      };
-      const overlaps = nodes.some(n => Math.hypot(n.x - clamped.x, n.y - clamped.y) < NODE_R * 2.1);
-      if(!overlaps) return { x: clamped.x, y: clamped.y, parent };
-    }
-    // fallback: jittered position near parent if every preferred angle collides
-    const fallbackAngle = Math.random() * Math.PI * 2;
+  /* ----------------------------------------------------
+     Fictional family data. Each "unit" is a couple (or a
+     single person) with its own children array. A couple
+     with an empty children array still renders one dashed
+     placeholder card, matching the reference screenshots.
+  ---------------------------------------------------- */
+  const FAMILY_DATA = {
+    partner: 'Isabelle',
+    name: 'Jean',
+    root: true,
+    children: [
+      {
+        name: 'Kévin',
+        partner: 'Emma',
+        children: [
+          { name: 'Aaron' },
+          { name: 'Sarah' },
+          {
+            name: 'James',
+            partner: 'Léa',
+            children: [
+              { name: 'Rose' },
+              { name: 'Ange' }
+            ]
+          }
+        ]
+      },
+      {
+        name: 'Ann',
+        partner: 'Georges',
+        children: [
+          { name: 'Marc' },
+          {
+            name: 'Hannah',
+            partner: 'Williams',
+            children: [] // childless couple -> empty placeholder card
+          }
+        ]
+      }
+    ]
+  };
+
+  /* ----------------------------------------------------
+     Layout constants, tuned to match the reference: compact
+     rectangular cards, generous vertical gap per generation,
+     spouses touching with a short connector between them.
+  ---------------------------------------------------- */
+  const CARD_W = 88;
+  const CARD_H = 34;
+  const SPOUSE_GAP = 6;        // gap between the two spouse cards
+  const LEVEL_HEIGHT = 96;     // vertical distance between generations
+  const SIBLING_GAP = 26;      // horizontal gap d3.tree uses between units
+
+  /* ----------------------------------------------------
+     Convert FAMILY_DATA into a d3.hierarchy-friendly tree
+     where each "unit" (single person or couple) is one node.
+  ---------------------------------------------------- */
+  function toHierarchyNode(unit){
     return {
-      x: Math.max(NODE_R+6, Math.min(640-NODE_R-6, parent.x + Math.cos(fallbackAngle) * 130)),
-      y: Math.max(NODE_R+6, Math.min(460-NODE_R-6, parent.y + Math.sin(fallbackAngle) * 130)),
-      parent
+      name: unit.name,
+      partner: unit.partner || null,
+      root: !!unit.root,
+      childless: !!(unit.partner && unit.children && unit.children.length === 0),
+      children: (unit.children && unit.children.length) ? unit.children.map(toHierarchyNode) : undefined
     };
   }
 
-  function addAncestor(name, relation){
-    const { x, y, parent } = placeNode(relation);
-    const id = 'n' + (++idCounter);
-    const node = { id, x, y, label: name, root:false };
-    nodes.push(node);
+  const rootData = d3.hierarchy(toHierarchyNode(FAMILY_DATA));
 
-    // branch (curved path from parent to new node)
-    const midX = (parent.x + x) / 2 + (Math.random()*20 - 10);
-    const midY = (parent.y + y) / 2 + (Math.random()*20 - 10);
-    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
-    path.setAttribute('d', `M ${parent.x} ${parent.y} Q ${midX} ${midY} ${x} ${y}`);
-    path.setAttribute('class', 'tree-branch');
-    path.style.animationDelay = '0s';
-    branchesG.appendChild(path);
+  // Each unit's rendered width depends on whether it's a couple (two cards
+  // + gap) or a single person (one card) , d3.tree's default separation
+  // assumes equal-width nodes, so we widen the layout's node size to the
+  // widest unit and center narrower ones within that slot.
+  const UNIT_W = CARD_W * 2 + SPOUSE_GAP;
 
-    // node group
-    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
-    g.setAttribute('class', 'tree-node tree-node--added');
-    g.setAttribute('tabindex', '0');
-    g.setAttribute('role', 'img');
-    g.setAttribute('aria-label', name + ', ' + relationLabel(relation));
-    g.style.animationDelay = '.15s';
+  const treeLayout = d3.tree()
+    .nodeSize([UNIT_W + SIBLING_GAP, LEVEL_HEIGHT])
+    .separation((a, b) => a.parent === b.parent ? 1 : 1.2);
 
-    const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    circle.setAttribute('cx', x); circle.setAttribute('cy', y); circle.setAttribute('r', NODE_R);
-    circle.setAttribute('fill', 'var(--cream)');
-    circle.setAttribute('stroke', 'var(--ocher)');
-    g.appendChild(circle);
+  treeLayout(rootData);
 
-    const text = document.createElementNS('http://www.w3.org/2000/svg','text');
-    text.setAttribute('x', x); text.setAttribute('y', y + 4);
-    text.textContent = initials(name);
-    g.appendChild(text);
+  const allNodes = rootData.descendants();
+  const allLinks = rootData.links();
 
-    const label = document.createElementNS('http://www.w3.org/2000/svg','text');
-    label.setAttribute('x', x); label.setAttribute('y', y + NODE_R + 16);
-    label.setAttribute('font-size', '10');
-    label.setAttribute('fill', 'var(--wood-soft)');
-    label.setAttribute('text-anchor', 'middle');
-    label.textContent = name.length > 12 ? name.slice(0,11) + '…' : name;
-    g.appendChild(label);
+  // d3.tree lays out nodes with (x = across, y = down); the reference
+  // screenshots are top-to-bottom, so x/y map directly to horizontal/
+  // vertical screen position without any swap.
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  allNodes.forEach(n => {
+    minX = Math.min(minX, n.x - UNIT_W / 2);
+    maxX = Math.max(maxX, n.x + UNIT_W / 2);
+    minY = Math.min(minY, n.y);
+    maxY = Math.max(maxY, n.y + CARD_H);
+  });
+  const contentWidth = maxX - minX;
+  const contentHeight = maxY - minY;
+  const PADDING = 40;
 
-    nodesG.appendChild(g);
-    return node;
-  }
+  /* ----------------------------------------------------
+     SVG setup
+  ---------------------------------------------------- */
+  const svg = d3.select(svgEl);
+  const root = d3.select(rootG);
+  root.selectAll('*').remove();
 
-  function initials(name){
-    const parts = name.trim().split(/\s+/).filter(Boolean);
-    if(!parts.length) return '?';
-    return parts.slice(0,2).map(p=>p[0].toUpperCase()).join('');
-  }
+  const viewW = contentWidth + PADDING * 2;
+  const viewH = contentHeight + PADDING * 2;
+  svg.attr('viewBox', `0 0 ${viewW} ${viewH}`);
 
-  function relationLabel(rel){
-    return { parent:'parent', grandparent:'grand-parent', sibling:'frère ou sœur', child:'enfant' }[rel] || rel;
-  }
+  const offsetX = PADDING - minX;
+  const offsetY = PADDING - minY;
 
-  function renderRoot(){
-    branchesG.innerHTML = '';
-    nodesG.innerHTML = '';
-    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
-    g.setAttribute('class', 'tree-node tree-node--root');
-    const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    circle.setAttribute('cx', CENTER.x); circle.setAttribute('cy', CENTER.y); circle.setAttribute('r', NODE_R + 4);
-    g.appendChild(circle);
-    const text = document.createElementNS('http://www.w3.org/2000/svg','text');
-    text.setAttribute('x', CENTER.x); text.setAttribute('y', CENTER.y + 4);
-    text.textContent = 'Vous';
-    g.appendChild(text);
-    nodesG.appendChild(g);
-  }
+  /* ----------------------------------------------------
+     Links , drawn first so cards sit on top.
+     1) Spouse link: short straight segment between the two
+        cards of a couple.
+     2) Parent→child elbow link: vertical, then horizontal,
+        then vertical again, starting at the midpoint under
+        the parent couple (or single parent) and landing on
+        top of the child unit's midpoint , the classic
+        right-angle "elbow" connector from the reference.
+  ---------------------------------------------------- */
+  const linkLayer = root.append('g').attr('class', 'tree-link-layer');
 
-  renderRoot();
-
-  form.addEventListener('submit', (e)=>{
-    e.preventDefault();
-    const name = nameInput.value.trim();
-    if(!name){ nameInput.focus(); return; }
-    if(nodes.length >= 9){
-      hint.textContent = 'Bel arbre ! Dans la vraie application, il continue de grandir sans limite.';
-      return;
+  allNodes.forEach(n => {
+    if(n.data.partner){
+      const cx = n.x + offsetX;
+      const cy = n.y + offsetY + CARD_H / 2;
+      const leftEdge = cx - SPOUSE_GAP / 2;
+      const rightEdge = cx + SPOUSE_GAP / 2;
+      linkLayer.append('line')
+        .attr('class', 'tree-spouse-link')
+        .attr('x1', leftEdge).attr('y1', cy)
+        .attr('x2', rightEdge).attr('y2', cy);
     }
-    const relation = relationSelect.value;
-    addAncestor(name, relation);
-    hint.textContent = `${name} a rejoint votre arbre comme ${relationLabel(relation)}.`;
-    nameInput.value = '';
-    nameInput.focus();
   });
 
-  resetBtn.addEventListener('click', ()=>{
-    nodes = [{ id:'root', x:CENTER.x, y:CENTER.y, label:'Vous', root:true }];
-    idCounter = 0;
-    renderRoot();
-    hint.textContent = "L'arbre commence toujours par vous , au centre.";
+  allLinks.forEach(link => {
+    const parentCx = link.source.x + offsetX;
+    const parentBottomY = link.source.y + offsetY + CARD_H;
+    const childCx = link.target.x + offsetX;
+    const childTopY = link.target.y + offsetY;
+    const midY = parentBottomY + (childTopY - parentBottomY) / 2;
+
+    const d = `M ${parentCx} ${parentBottomY}
+               L ${parentCx} ${midY}
+               L ${childCx} ${midY}
+               L ${childCx} ${childTopY}`;
+    linkLayer.append('path')
+      .attr('class', 'tree-link')
+      .attr('d', d);
   });
+
+  /* ----------------------------------------------------
+     Cards , one <g> per unit, containing either one card
+     (single person) or two adjacent cards (couple), each
+     with a centered name label. A childless couple also
+     gets a dashed empty placeholder card below it, exactly
+     as seen in the reference screenshot.
+  ---------------------------------------------------- */
+  const nodeLayer = root.append('g').attr('class', 'tree-node-layer');
+
+  function appendCard(g, cx, cy, label, isRoot){
+    g.append('rect')
+      .attr('class', 'tree-card' + (isRoot ? ' tree-card--root' : ''))
+      .attr('x', cx - CARD_W / 2)
+      .attr('y', cy)
+      .attr('width', CARD_W)
+      .attr('height', CARD_H)
+      .attr('rx', 4);
+    g.append('text')
+      .attr('class', 'tree-label' + (isRoot ? ' tree-label--root' : ''))
+      .attr('x', cx)
+      .attr('y', cy + CARD_H / 2)
+      .text(label);
+  }
+
+  allNodes.forEach(n => {
+    const g = nodeLayer.append('g').attr('class', 'tree-unit');
+    const cx = n.x + offsetX;
+    const topY = n.y + offsetY;
+    const isRoot = !!n.data.root;
+
+    if(n.data.partner){
+      const leftCx = cx - (CARD_W + SPOUSE_GAP) / 2;
+      const rightCx = cx + (CARD_W + SPOUSE_GAP) / 2;
+      appendCard(g, leftCx, topY, n.data.name, isRoot);
+      appendCard(g, rightCx, topY, n.data.partner, false);
+
+      if(n.data.childless){
+        // Empty dashed placeholder card one generation below, matching
+        // the reference screenshot's blank rectangle for a childless pair.
+        const placeholderY = topY + LEVEL_HEIGHT;
+        linkLayer.append('path')
+          .attr('class', 'tree-link')
+          .attr('d', `M ${cx} ${topY + CARD_H}
+                      L ${cx} ${placeholderY + CARD_H / 2}
+                      L ${cx} ${placeholderY + CARD_H / 2}`);
+        g.append('rect')
+          .attr('class', 'tree-card tree-card--empty')
+          .attr('x', cx - CARD_W / 2)
+          .attr('y', placeholderY)
+          .attr('width', CARD_W)
+          .attr('height', CARD_H)
+          .attr('rx', 4);
+      }
+    } else {
+      appendCard(g, cx, topY, n.data.name, isRoot);
+    }
+  });
+
+  /* ----------------------------------------------------
+     Zoom & pan , d3-zoom, matching the reference's mouse-
+     wheel-to-zoom / drag-to-pan behaviour. Buttons provide
+     the same actions for touch/keyboard users.
+  ---------------------------------------------------- */
+  const zoomBehavior = d3.zoom()
+    .scaleExtent([0.4, 2.5])
+    .on('zoom', (event) => {
+      root.attr('transform', event.transform);
+    });
+
+  svg.call(zoomBehavior);
+
+  // Initial view: fit the whole tree in the visible area, centered.
+  function fitToView(){
+    const wrapRect = wrapEl.getBoundingClientRect();
+    const scale = Math.min(
+      wrapRect.width / viewW,
+      wrapRect.height / viewH,
+      1
+    ) * 0.92;
+    const tx = (wrapRect.width - viewW * scale) / 2;
+    const ty = (wrapRect.height - viewH * scale) / 2;
+    svg.call(
+      zoomBehavior.transform,
+      d3.zoomIdentity.translate(tx, ty).scale(scale)
+    );
+  }
+
+  // svg has no viewBox-driven CSS sizing race here since width/height come
+  // from the wrap element's CSS (100%); run after layout has settled.
+  requestAnimationFrame(fitToView);
+  window.addEventListener('resize', fitToView, { passive: true });
+
+  const zoomInBtn = document.getElementById('treeZoomIn');
+  const zoomOutBtn = document.getElementById('treeZoomOut');
+  const zoomResetBtn = document.getElementById('treeZoomReset');
+  if(zoomInBtn) zoomInBtn.addEventListener('click', () => svg.transition().duration(200).call(zoomBehavior.scaleBy, 1.3));
+  if(zoomOutBtn) zoomOutBtn.addEventListener('click', () => svg.transition().duration(200).call(zoomBehavior.scaleBy, 0.75));
+  if(zoomResetBtn) zoomResetBtn.addEventListener('click', fitToView);
 })();
 
 /* ======================================================
