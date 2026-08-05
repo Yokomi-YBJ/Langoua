@@ -58,7 +58,7 @@ function toast(msg){
 })();
 
 /* ======================================================
-   ARBRE GÉNÉALOGIQUE — interactive SVG demo
+   ARBRE GÉNÉALOGIQUE , interactive SVG demo
    A hand-drawn branching tree: each new ancestor grows a
    branch from the nearest existing node, not a generic
    card grid. Purely client-side, nothing persisted.
@@ -91,7 +91,7 @@ function toast(msg){
   function degToRad(d){ return d * Math.PI / 180; }
 
   function findParentNode(){
-    // attach to the root for the demo — keeps the tree legible at small scale
+    // attach to the root for the demo , keeps the tree legible at small scale
     return nodes[0];
   }
 
@@ -212,14 +212,14 @@ function toast(msg){
     nodes = [{ id:'root', x:CENTER.x, y:CENTER.y, label:'Vous', root:true }];
     idCounter = 0;
     renderRoot();
-    hint.textContent = "L'arbre commence toujours par vous — au centre.";
+    hint.textContent = "L'arbre commence toujours par vous , au centre.";
   });
 })();
 
 /* ======================================================
-   DIALOGUE — simulated historical-memory Q&A
+   DIALOGUE , simulated historical-memory Q&A
    Canned, clearly-labelled demo answers (see .dialogue__note
-   in the markup). No network calls to a real AI — this loads
+   in the markup). No network calls to a real AI , this loads
    a local JSON knowledge base (data/histoire_cameroun_peuples.json)
    and matches the question's keywords against it.
 ====================================================== */
@@ -230,7 +230,7 @@ function toast(msg){
   const suggestions = document.getElementById('dialogueSuggestions');
   if(!panel || !form || !input) return;
 
-  // Small talk that isn't historical content stays local — the JSON file is
+  // Small talk that isn't historical content stays local , the JSON file is
   // reserved for actual Cameroon history / peoples knowledge.
   const SMALL_TALK = [
     {
@@ -239,24 +239,24 @@ function toast(msg){
     },
     {
       match: /^(bonjour|salut|bonsoir|hello|coucou|cc)\b/i,
-      text: "Bonjour ! Posez-moi une question sur l'histoire du Cameroun ou sur la généalogie — je réponds ici à un aperçu limité de sujets pour cette démonstration."
+      text: "Bonjour ! Posez-moi une question sur l'histoire du Cameroun ou sur la généalogie , je réponds ici à un aperçu limité de sujets pour cette démonstration."
     },
     {
       match: /merci|super|top|génial/i,
-      text: "Avec plaisir. N'hésitez pas à essayer une autre question — sur un royaume, une figure historique, ou la façon de reconstituer une lignée ancienne."
+      text: "Avec plaisir. N'hésitez pas à essayer une autre question , sur un royaume, une figure historique, ou la façon de reconstituer une lignée ancienne."
     }
   ];
 
-  const DEFAULT_FALLBACK = "Je n'ai pas d'info là-dessus pour le moment — je suis encore en cours de construction. N'hésitez pas à reformuler ou à explorer un autre sujet.";
+  const DEFAULT_FALLBACK = "Je n'ai pas d'info là-dessus pour le moment , je suis encore en cours de construction. N'hésitez pas à reformuler ou à explorer un autre sujet.";
 
   const STOPWORDS = new Set(['de','des','du','le','la','les','un','une','et','en','au','aux','à','a','sur','pour','avec','dans','ce','qui','que','ces','ses','son','sa','ont','est','sont','par']);
-  // Words too generic to usefully distinguish entries — they appear across
+  // Words too generic to usefully distinguish entries , they appear across
   // many topics (e.g. "cameroun" is in nearly every answer) and would
   // otherwise win ties on questions they have nothing specific to do with.
   const GENERIC_WORDS = new Set(['cameroun','peuple','peuples','histoire','région','villages','village']);
   // Group names (mambila, mbum, bamiléké, gbaya...) appear in the keywords
   // of nearly every entry belonging to that group, so on their own they're
-  // a weak signal — scored lower so a specific keyword (e.g. "sua", "peul")
+  // a weak signal , scored lower so a specific keyword (e.g. "sua", "peul")
   // always wins the entry that actually covers the question, while a group
   // name alone is still enough to avoid a false "no info" fallback for a
   // plain question like "où vivent les Mambila".
@@ -291,7 +291,7 @@ function toast(msg){
         // "chef somié") are exploded into individual significant words.
         // Matching is then scored per-entry by how many distinct keyword
         // words appear in the question, rather than requiring a phrase to
-        // appear verbatim — "d'où viennent les Bamiléké" then matches the
+        // appear verbatim , "d'où viennent les Bamiléké" then matches the
         // same entry as "origine bamiléké" without needing every possible
         // phrasing spelled out in the JSON.
         kbEntries = data.entries.map(entry => {
@@ -306,9 +306,9 @@ function toast(msg){
     })
     .catch(err => {
       // If the knowledge base can't be loaded (offline preview, wrong path,
-      // etc.) the dialogue still works — every question just gets the
+      // etc.) the dialogue still works , every question just gets the
       // fallback rather than the page breaking.
-      console.warn('Langoua: impossible de charger la base de connaissances JSON —', err);
+      console.warn('Langoua: impossible de charger la base de connaissances JSON ,', err);
       kbEntries = [];
     });
 
@@ -351,7 +351,7 @@ function toast(msg){
       }
     });
 
-    // Require at least one real keyword match — a zero score means the
+    // Require at least one real keyword match , a zero score means the
     // question is genuinely outside the knowledge base.
     if(best && bestScore > 0) return best.answer;
     return kbFallback;
@@ -466,11 +466,11 @@ function toast(msg){
         toast('Inscription confirmée');
         form.reset();
       } else {
-        status.textContent = "Un souci est survenu — réessayez dans un instant.";
+        status.textContent = "Un souci est survenu , réessayez dans un instant.";
         status.classList.add('is-error');
       }
     } catch(err){
-      status.textContent = "Connexion impossible — vérifiez votre réseau et réessayez.";
+      status.textContent = "Connexion impossible , vérifiez votre réseau et réessayez.";
       status.classList.add('is-error');
     }
   });

@@ -1,10 +1,10 @@
 {
   "meta": {
-    "titre": "Base de connaissances — Histoire du Cameroun et peuples (Mambila, Mbum, Bamiléké, Gbaya)",
+    "titre": "Base de connaissances , Histoire du Cameroun et peuples (Mambila, Mbum, Bamiléké, Gbaya)",
     "version": "1.0",
     "avertissement": "Ce fichier est une synthèse pédagogique construite à partir de sources publiques (voir 'sources' dans chaque entrée). L'histoire orale et la recherche académique sur ces sujets comportent des zones de débat et d'incertitude, signalées explicitement quand c'est le cas. Ce fichier n'est pas exhaustif et sera complété au fil du temps.",
     "usage_ia": "Chaque entrée de 'entries' a des 'keywords' (regex-friendly, insensibles à la casse) à utiliser pour matcher la question de l'utilisateur, et un champ 'answer' prêt à afficher tel quel. Si aucune entrée ne correspond, utiliser 'fallback_response'.",
-    "fallback_response": "Je n'ai pas d'info là-dessus pour le moment — je suis encore en cours de construction. N'hésitez pas à reformuler ou à explorer un autre sujet."
+    "fallback_response": "Je n'ai pas d'info là-dessus pour le moment , je suis encore en cours de construction. N'hésitez pas à reformuler ou à explorer un autre sujet."
   },
   "entries": [
     {
@@ -34,7 +34,7 @@
         "colonisation allemande",
         "1884"
       ],
-      "answer": "Le Cameroun devient protectorat allemand (Kamerun) le 12 juillet 1884, à la suite d'un traité signé par l'explorateur Gustav Nachtigal avec des chefs douala à l'embouchure du Wouri. L'administration allemande développe des infrastructures (routes, voies ferrées, plantations) souvent au prix d'un travail forcé et d'une grande brutalité envers les populations locales, dont le souvenir reste vif dans plusieurs traditions orales régionales — par exemple chez les Mambila de la plaine des Tikar, où l'on raconte que les villageois fuyaient dans la forêt en étant pris pour cible. Le protectorat allemand prend fin avec la Première Guerre mondiale : après la défaite allemande, le territoire est occupé par les troupes franco-britanniques en 1916.",
+      "answer": "Le Cameroun devient protectorat allemand (Kamerun) le 12 juillet 1884, à la suite d'un traité signé par l'explorateur Gustav Nachtigal avec des chefs douala à l'embouchure du Wouri. L'administration allemande développe des infrastructures (routes, voies ferrées, plantations) souvent au prix d'un travail forcé et d'une grande brutalité envers les populations locales, dont le souvenir reste vif dans plusieurs traditions orales régionales , par exemple chez les Mambila de la plaine des Tikar, où l'on raconte que les villageois fuyaient dans la forêt en étant pris pour cible. Le protectorat allemand prend fin avec la Première Guerre mondiale : après la défaite allemande, le territoire est occupé par les troupes franco-britanniques en 1916.",
       "sources": [
         "Wikipédia FR - Histoire du Cameroun",
         "Trois Études sur les Mambila de Somié (Zeitlyn/Huɔmnuar/Mial/Mbe, 2000)"
@@ -70,7 +70,7 @@
         "ahmadou ahidjo",
         "réunification"
       ],
-      "answer": "Le Cameroun oriental (sous administration française) accède à l'indépendance le 1er janvier 1960, sous la présidence d'Ahmadou Ahidjo. Le 1er octobre 1961, à la suite d'un plébiscite organisé par l'ONU dans le Cameroun britannique, la partie méridionale du Cameroun britannique (Southern Cameroons) rejoint le Cameroun indépendant tandis que la partie septentrionale rejoint le Nigeria — c'est la réunification, encore commémorée aujourd'hui. Ahmadou Ahidjo dirige le pays jusqu'à sa démission en 1982, remplacé par Paul Biya, toujours au pouvoir.",
+      "answer": "Le Cameroun oriental (sous administration française) accède à l'indépendance le 1er janvier 1960, sous la présidence d'Ahmadou Ahidjo. Le 1er octobre 1961, à la suite d'un plébiscite organisé par l'ONU dans le Cameroun britannique, la partie méridionale du Cameroun britannique (Southern Cameroons) rejoint le Cameroun indépendant tandis que la partie septentrionale rejoint le Nigeria , c'est la réunification, encore commémorée aujourd'hui. Ahmadou Ahidjo dirige le pays jusqu'à sa démission en 1982, remplacé par Paul Biya, toujours au pouvoir.",
       "sources": [
         "Wikipédia FR - Histoire du Cameroun",
         "Ambassade du Cameroun"
@@ -104,7 +104,7 @@
         "d'où viennent les bamiléké",
         "migration bamiléké"
       ],
-      "answer": "Les Bamiléké occupent aujourd'hui les hautes terres de l'Ouest du Cameroun (les \"Grassfields\"). Leur origine exacte reste débattue : une théorie populaire, largement répandue mais scientifiquement contestée, les fait descendre de migrations venues d'Égypte ancienne en passant par le bassin du Nil puis par les royaumes tikar avant de s'installer dans les Grassfields, probablement entre le XIVe et le XVIIe siècle. D'autres travaux les rattachent plus classiquement aux mouvements de peuplement bantous et semi-bantous de la région des Grassfields, en lien étroit avec les Bamoun et les autres peuples du plateau de l'Ouest. Le nom \"Bamiléké\" lui-même viendrait d'une déformation coloniale de l'expression \"mba lekeo\" (\"les gens de la montagne\" en langue bamoun), un exonyme donné de l'extérieur plutôt qu'une auto-désignation unique — les Bamiléké se définissent avant tout par leur chefferie d'origine (Bandjoun, Bafoussam, Bangangté, Baham, etc.) plutôt que par une identité \"bamiléké\" globale, qui est en partie une construction du XXe siècle.",
+      "answer": "Les Bamiléké occupent aujourd'hui les hautes terres de l'Ouest du Cameroun (les \"Grassfields\"). Leur origine exacte reste débattue : une théorie populaire, largement répandue mais scientifiquement contestée, les fait descendre de migrations venues d'Égypte ancienne en passant par le bassin du Nil puis par les royaumes tikar avant de s'installer dans les Grassfields, probablement entre le XIVe et le XVIIe siècle. D'autres travaux les rattachent plus classiquement aux mouvements de peuplement bantous et semi-bantous de la région des Grassfields, en lien étroit avec les Bamoun et les autres peuples du plateau de l'Ouest. Le nom \"Bamiléké\" lui-même viendrait d'une déformation coloniale de l'expression \"mba lekeo\" (\"les gens de la montagne\" en langue bamoun), un exonyme donné de l'extérieur plutôt qu'une auto-désignation unique , les Bamiléké se définissent avant tout par leur chefferie d'origine (Bandjoun, Bafoussam, Bangangté, Baham, etc.) plutôt que par une identité \"bamiléké\" globale, qui est en partie une construction du XXe siècle.",
       "note_incertitude": "L'hypothèse d'une origine égyptienne est populaire dans la mémoire collective bamiléké mais n'est pas validée par un consensus scientifique ferme ; elle doit être présentée comme une tradition/théorie plutôt que comme un fait établi.",
       "sources": [
         "Index Cameroun",
@@ -222,7 +222,7 @@
         "origine gbaya",
         "d'où viennent les gbaya"
       ],
-      "answer": "Le peuple appelé Gbaya (également orthographié Mbaya, ou parfois Baya) est installé principalement dans l'est du Cameroun (région de l'Est, autour de Bertoua, Batouri, Yokadouma) ainsi qu'en République centrafricaine voisine, où les Gbaya forment l'un des groupes les plus nombreux du pays. \"Mbaya\" est une variante orthographique de \"Gbaya\" utilisée dans certaines sources et par les populations elles-mêmes selon les régions — il ne s'agit pas de deux peuples distincts mais bien du même groupe. Les Gbaya seraient arrivés dans leur zone d'implantation actuelle à la suite de migrations progressives depuis le nord et le nord-est, en partie sous la pression des razzias esclavagistes et des expansions des royaumes et sultanats voisins (dont les Foulbé) entre le XVIIIe et le XIXe siècle.",
+      "answer": "Le peuple appelé Gbaya (également orthographié Mbaya, ou parfois Baya) est installé principalement dans l'est du Cameroun (région de l'Est, autour de Bertoua, Batouri, Yokadouma) ainsi qu'en République centrafricaine voisine, où les Gbaya forment l'un des groupes les plus nombreux du pays. \"Mbaya\" est une variante orthographique de \"Gbaya\" utilisée dans certaines sources et par les populations elles-mêmes selon les régions , il ne s'agit pas de deux peuples distincts mais bien du même groupe. Les Gbaya seraient arrivés dans leur zone d'implantation actuelle à la suite de migrations progressives depuis le nord et le nord-est, en partie sous la pression des razzias esclavagistes et des expansions des royaumes et sultanats voisins (dont les Foulbé) entre le XVIIIe et le XIXe siècle.",
       "sources": [
         "Recherche web - sources camerounaises et centrafricaines sur les Gbaya"
       ]
@@ -237,7 +237,7 @@
         "tradition gbaya",
         "gbaya cameroun"
       ],
-      "answer": "La société gbaya traditionnelle est organisée en clans, sans royauté centralisée forte comparable à celle des Bamoun ou des Tikar — une organisation plus proche de sociétés dites acéphales ou à pouvoir diffus, où l'autorité repose davantage sur les chefs de clan et les anciens que sur un souverain unique. L'agriculture (manioc, arachide, maïs) et la chasse traditionnelle occupent une place importante dans l'économie et la culture gbaya, de même que des pratiques rituelles et initiatiques propres à chaque clan. Le gbaya est une langue oubanguienne (famille Niger-Congo), aujourd'hui parlée par plusieurs centaines de milliers de locuteurs entre le Cameroun et la Centrafrique.",
+      "answer": "La société gbaya traditionnelle est organisée en clans, sans royauté centralisée forte comparable à celle des Bamoun ou des Tikar , une organisation plus proche de sociétés dites acéphales ou à pouvoir diffus, où l'autorité repose davantage sur les chefs de clan et les anciens que sur un souverain unique. L'agriculture (manioc, arachide, maïs) et la chasse traditionnelle occupent une place importante dans l'économie et la culture gbaya, de même que des pratiques rituelles et initiatiques propres à chaque clan. Le gbaya est une langue oubanguienne (famille Niger-Congo), aujourd'hui parlée par plusieurs centaines de milliers de locuteurs entre le Cameroun et la Centrafrique.",
       "sources": [
         "Recherche web - sources camerounaises et centrafricaines sur les Gbaya"
       ]
@@ -268,7 +268,7 @@
         "descente plateau mambila",
         "mambila tikar histoire"
       ],
-      "answer": "Les Mambila installés au Cameroun sont, à l'origine, des populations venues du plateau Mambila (aujourd'hui au Nigeria), qui ont progressivement migré vers la plaine des Tikar au cours des deux derniers siècles. Sur le plateau, au Nigeria, les Mambila formaient une société dite acéphale, sans institution de chef centralisée comparable à celle des royaumes environnants — le rôle des chefs y était surtout rituel. En s'installant sur la plaine des Tikar, au contact des royaumes tikar déjà établis (une dizaine de royaumes selon les travaux de l'anthropologue Price, chacun organisé autour d'une capitale fortifiée), les Mambila et les Konja (un autre groupe voisin) ont adopté l'institution du chef (mgbe, mot emprunté au tikar) sans pour autant reprendre tout le système politique tikar, notamment l'usage des mascarades comme représentation rituelle du pouvoir du chef.",
+      "answer": "Les Mambila installés au Cameroun sont, à l'origine, des populations venues du plateau Mambila (aujourd'hui au Nigeria), qui ont progressivement migré vers la plaine des Tikar au cours des deux derniers siècles. Sur le plateau, au Nigeria, les Mambila formaient une société dite acéphale, sans institution de chef centralisée comparable à celle des royaumes environnants , le rôle des chefs y était surtout rituel. En s'installant sur la plaine des Tikar, au contact des royaumes tikar déjà établis (une dizaine de royaumes selon les travaux de l'anthropologue Price, chacun organisé autour d'une capitale fortifiée), les Mambila et les Konja (un autre groupe voisin) ont adopté l'institution du chef (mgbe, mot emprunté au tikar) sans pour autant reprendre tout le système politique tikar, notamment l'usage des mascarades comme représentation rituelle du pouvoir du chef.",
       "sources": [
         "Trois Études sur les Mambila de Somié (Zeitlyn/Huɔmnuar/Mial/Mbe, 2000)"
       ]
@@ -318,7 +318,7 @@
         "mambila français",
         "route coloniale mambila"
       ],
-      "answer": "Les Allemands construisirent, avant la Première Guerre mondiale, une route reliant Baliburg (aujourd'hui Bali, dans le Nord-Ouest) à Banyo, traversant la plaine des Tikar par Somié. Cette route a laissé peu de souvenirs positifs chez les Mambila du Cameroun : les Allemands sont surtout restés dans la mémoire locale comme ayant réquisitionné de force des porteurs, dont beaucoup ne revenaient jamais, et des récits évoquent des villageois fuyant dans la forêt sous les tirs. Après la Première Guerre mondiale, cette portion du territoire passe sous administration française, qui impose le travail forcé (corvée) en lieu et place de l'impôt — une continuité de contrainte que la tradition orale associe directement au souvenir allemand. Contrairement à leurs voisins Tikar, les Mambila semblent avoir été relativement peu affectés par le commerce transsaharien d'esclaves vers la côte, mais ils étaient soumis à un tribut régulier envers le lamido peul de Banyo, qui a cessé peu avant l'indépendance.",
+      "answer": "Les Allemands construisirent, avant la Première Guerre mondiale, une route reliant Baliburg (aujourd'hui Bali, dans le Nord-Ouest) à Banyo, traversant la plaine des Tikar par Somié. Cette route a laissé peu de souvenirs positifs chez les Mambila du Cameroun : les Allemands sont surtout restés dans la mémoire locale comme ayant réquisitionné de force des porteurs, dont beaucoup ne revenaient jamais, et des récits évoquent des villageois fuyant dans la forêt sous les tirs. Après la Première Guerre mondiale, cette portion du territoire passe sous administration française, qui impose le travail forcé (corvée) en lieu et place de l'impôt , une continuité de contrainte que la tradition orale associe directement au souvenir allemand. Contrairement à leurs voisins Tikar, les Mambila semblent avoir été relativement peu affectés par le commerce transsaharien d'esclaves vers la côte, mais ils étaient soumis à un tribut régulier envers le lamido peul de Banyo, qui a cessé peu avant l'indépendance.",
       "sources": [
         "Trois Études sur les Mambila de Somié (Zeitlyn/Huɔmnuar/Mial/Mbe, 2000)",
         "Sample of One (Zeitlyn, 2003)"
@@ -366,7 +366,7 @@
         "rehfisch",
         "recherche mambila histoire"
       ],
-      "answer": "Le premier travail ethnographique publié sur les Mambila est celui de l'administrateur colonial britannique C.K. Meek, en 1931, mais il n'a passé que deux semaines sur le plateau avant de devoir le quitter pour cause de maladie — ce qui, de l'aveu même des chercheurs qui lui ont succédé, rend son travail sujet à caution sur de nombreux points. Des officiers coloniaux britanniques ultérieurs, notamment Percival et du Boulay, ont laissé des rapports jugés plus fiables. Le travail de référence reste celui de l'anthropologue Farnham Rehfisch, qui a mené une étude de terrain approfondie dans le village nigérian de Warwar en 1953-1954. Sur le versant camerounais, il n'existait aucune documentation ethnographique systématique avant les recherches de David Zeitlyn, débutées en 1985 à Somié et poursuivies pendant plusieurs décennies, qui constituent aujourd'hui la source la plus riche sur les Mambila du Cameroun.",
+      "answer": "Le premier travail ethnographique publié sur les Mambila est celui de l'administrateur colonial britannique C.K. Meek, en 1931, mais il n'a passé que deux semaines sur le plateau avant de devoir le quitter pour cause de maladie , ce qui, de l'aveu même des chercheurs qui lui ont succédé, rend son travail sujet à caution sur de nombreux points. Des officiers coloniaux britanniques ultérieurs, notamment Percival et du Boulay, ont laissé des rapports jugés plus fiables. Le travail de référence reste celui de l'anthropologue Farnham Rehfisch, qui a mené une étude de terrain approfondie dans le village nigérian de Warwar en 1953-1954. Sur le versant camerounais, il n'existait aucune documentation ethnographique systématique avant les recherches de David Zeitlyn, débutées en 1985 à Somié et poursuivies pendant plusieurs décennies, qui constituent aujourd'hui la source la plus riche sur les Mambila du Cameroun.",
       "sources": [
         "Trois Études sur les Mambila de Somié (Zeitlyn/Huɔmnuar/Mial/Mbe, 2000)",
         "Virtual Institute of Mambila Studies (mambila.info)"
