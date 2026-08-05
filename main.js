@@ -58,7 +58,7 @@ function toast(msg){
 })();
 
 /* ======================================================
-   ARBRE GÉNÉALOGIQUE , interactive SVG demo
+   ARBRE GÉNÉALOGIQUE — interactive SVG demo
    A hand-drawn branching tree: each new ancestor grows a
    branch from the nearest existing node, not a generic
    card grid. Purely client-side, nothing persisted.
@@ -91,7 +91,7 @@ function toast(msg){
   function degToRad(d){ return d * Math.PI / 180; }
 
   function findParentNode(){
-    // attach to the root for the demo , keeps the tree legible at small scale
+    // attach to the root for the demo — keeps the tree legible at small scale
     return nodes[0];
   }
 
@@ -212,14 +212,16 @@ function toast(msg){
     nodes = [{ id:'root', x:CENTER.x, y:CENTER.y, label:'Vous', root:true }];
     idCounter = 0;
     renderRoot();
-    hint.textContent = "L'arbre commence toujours par vous , au centre.";
+    hint.textContent = "L'arbre commence toujours par vous — au centre.";
   });
 })();
 
 /* ======================================================
-   DIALOGUE , simulated historical-memory Q&A
+   DIALOGUE — simulated historical-memory Q&A
    Canned, clearly-labelled demo answers (see .dialogue__note
-   in the markup). No network calls, no real AI.
+   in the markup). No network calls to a real AI — this loads
+   a local JSON knowledge base (data/histoire_cameroun_peuples.json)
+   and matches the question's keywords against it.
 ====================================================== */
 (function(){
   const panel = document.getElementById('dialoguePanel');
@@ -228,76 +230,131 @@ function toast(msg){
   const suggestions = document.getElementById('dialogueSuggestions');
   if(!panel || !form || !input) return;
 
-  const ANSWERS = [
-    {
-      match: /njoya|bamoun|foumban|shümom|sultan/i,
-      text: "Le roi Njoya a régné sur le royaume bamoun à Foumban au tournant du XXe siècle. On lui doit notamment l'invention d'une écriture originale, le shümom, pour transcrire sa langue , un geste rare de souveraineté culturelle face à la colonisation."
-    },
-    {
-      match: /résist|colon|allemand|français|indépendance|1960/i,
-      text: "La résistance à la colonisation au Cameroun a pris des formes très diverses selon les régions , des révoltes armées aux stratégies diplomatiques des royaumes établis. Le pays est passé sous mandat allemand puis franco-britannique avant l'indépendance en 1960. Chaque famille garde souvent sa propre version de ces récits."
-    },
-    {
-      match: /arbre|ancien|reconstitu|généalog|racine|lignée|ancêtre/i,
-      text: "Pour remonter loin dans une lignée, croisez la mémoire orale des aînés avec les actes d'état civil et, quand ils existent, les archives coloniales ou missionnaires , souvent la seule trace écrite d'une naissance ancienne."
-    },
-    {
-      match: /musée|archive|numéris/i,
-      text: "Langoua s'appuiera sur les fonds de musées partenaires , objets, photographies, registres , numérisés et recoupés avec les récits familiaux transmis oralement, pour donner du contexte à chaque nom retrouvé."
-    },
-    {
-      match: /priv[ée]|public|permission|qui peut voir|confidentiel/i,
-      text: "Chaque arbre est privé par défaut. Vous décidez branche par branche ce qui devient public , et donc consultable par d'autres familles ou utilisable par la mémoire collective de Langoua."
-    },
-    {
-      match: /trans-saharien|route|commerce|caravane/i,
-      text: "Les routes commerçantes trans-sahariennes reliaient les royaumes du Nord-Cameroun aux grandes cités du Sahel, faisant circuler sel, étoffes et récits bien avant la colonisation , une part de l'histoire encore peu enseignée."
-    },
+  // Small talk that isn't historical content stays local — the JSON file is
+  // reserved for actual Cameroon history / peoples knowledge.
+  const SMALL_TALK = [
     {
       match: /qui es[ -]tu|c'est quoi langoua|présente[- ]toi|à quoi tu sers|comment tu marches|comment ça marche/i,
       text: "Je suis l'aperçu de la mémoire vivante de Langoua : dans la version complète, je croiserai les archives de musées partenaires et les arbres généalogiques rendus publics pour répondre à vos questions sur l'histoire du Cameroun."
     },
     {
       match: /^(bonjour|salut|bonsoir|hello|coucou|cc)\b/i,
-      text: "Bonjour ! Posez-moi une question sur l'histoire du Cameroun ou sur la généalogie , je réponds ici à un aperçu limité de sujets pour cette démonstration."
+      text: "Bonjour ! Posez-moi une question sur l'histoire du Cameroun ou sur la généalogie — je réponds ici à un aperçu limité de sujets pour cette démonstration."
     },
     {
       match: /merci|super|top|génial/i,
-      text: "Avec plaisir. N'hésitez pas à essayer une autre question , sur un royaume, une figure historique, ou la façon de reconstituer une lignée ancienne."
+      text: "Avec plaisir. N'hésitez pas à essayer une autre question — sur un royaume, une figure historique, ou la façon de reconstituer une lignée ancienne."
     }
   ];
 
-  // Fallback answers, chosen by rough topic of the question rather than a
-  // single fixed sentence , keeps the demo from feeling like a canned reply
-  // no matter what's typed.
-  const FALLBACKS = [
-    {
-      match: /qui (était|est)|personnage|figure|roi|reine|chef/i,
-      text: "Je ne connais pas encore ce nom précis dans cet aperçu limité , la vraie mémoire de Langoua ira le chercher dans les archives des musées partenaires. Essayez « Qui était le roi Njoya ? » pour voir le principe en action."
-    },
-    {
-      match: /où|lieu|ville|région|village/i,
-      text: "Je ne peux pas encore situer précisément ce lieu dans cette démonstration. Dans la version complète, chaque lieu serait relié aux récits familiaux et aux archives qui s'y rattachent , essayez « Que s'est-il passé à Foumban ? »."
-    },
-    {
-      match: /quand|date|siècle|année/i,
-      text: "Je n'ai pas encore de repère chronologique précis à vous donner ici , cet aperçu ne couvre qu'un nombre limité de sujets. La version complète datera chaque événement à partir des archives croisées."
-    },
-    {
-      match: /pourquoi|comment/i,
-      text: "C'est le genre de question à laquelle la vraie mémoire de Langoua pourra répondre en détail, en croisant plusieurs sources. Cet aperçu ne couvre qu'un nombre limité de sujets , essayez une question sur le royaume bamoun ou sur la généalogie."
-    },
-    {
-      match: /.*/,
-      text: "Cet aperçu de démonstration ne couvre qu'un nombre limité de sujets. Essayez une question sur le royaume bamoun, la colonisation, ou la façon de reconstituer un arbre ancien , la vraie mémoire de Langoua ira, elle, chercher dans les archives des musées partenaires."
-    }
-  ];
+  const DEFAULT_FALLBACK = "Je n'ai pas d'info là-dessus pour le moment — je suis encore en cours de construction. N'hésitez pas à reformuler ou à explorer un autre sujet.";
+
+  const STOPWORDS = new Set(['de','des','du','le','la','les','un','une','et','en','au','aux','à','a','sur','pour','avec','dans','ce','qui','que','ces','ses','son','sa','ont','est','sont','par']);
+  // Words too generic to usefully distinguish entries — they appear across
+  // many topics (e.g. "cameroun" is in nearly every answer) and would
+  // otherwise win ties on questions they have nothing specific to do with.
+  const GENERIC_WORDS = new Set(['cameroun','peuple','peuples','histoire','région','villages','village']);
+  // Group names (mambila, mbum, bamiléké, gbaya...) appear in the keywords
+  // of nearly every entry belonging to that group, so on their own they're
+  // a weak signal — scored lower so a specific keyword (e.g. "sua", "peul")
+  // always wins the entry that actually covers the question, while a group
+  // name alone is still enough to avoid a false "no info" fallback for a
+  // plain question like "où vivent les Mambila".
+  const GROUP_WORDS = new Set(['mambila','mbum','bamileke','bamiléké','gbaya','mbaya']);
+
+  function significantWords(phrase){
+    return String(phrase)
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // strip accents
+      .split(/[^a-z0-9]+/)
+      // Words under 4 letters are excluded: at that length, random
+      // collisions between an unrelated question word and a keyword
+      // fragment (e.g. a short name embedded inside a longer proper noun)
+      // become too likely to trust as a real topical signal. "sua" is kept
+      // as an explicit exception since it's a real, specific Mambila term.
+      .filter(w => (w.length > 3 || w === 'sua') && !STOPWORDS.has(w) && !GENERIC_WORDS.has(w));
+  }
+
+  // Knowledge base state. Loaded once, asynchronously; `ask()` waits for it
+  // via `kbReady` so a question typed before the fetch resolves still gets
+  // a correct answer rather than a premature fallback.
+  let kbEntries = [];
+  let kbFallback = DEFAULT_FALLBACK;
+  let kbReady = fetch('data/histoire_cameroun_peuples.json')
+    .then(res => {
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(data => {
+      if(data && Array.isArray(data.entries)){
+        // Each entry's keywords (which can be multi-word phrases like
+        // "chef somié") are exploded into individual significant words.
+        // Matching is then scored per-entry by how many distinct keyword
+        // words appear in the question, rather than requiring a phrase to
+        // appear verbatim — "d'où viennent les Bamiléké" then matches the
+        // same entry as "origine bamiléké" without needing every possible
+        // phrasing spelled out in the JSON.
+        kbEntries = data.entries.map(entry => {
+          const wordSet = new Set();
+          (entry.keywords || []).forEach(k => significantWords(k).forEach(w => wordSet.add(w)));
+          return { id: entry.id, titre: entry.titre, answer: entry.answer, words: Array.from(wordSet) };
+        }).filter(e => e.words.length);
+      }
+      if(data && data.meta && typeof data.meta.fallback_response === 'string'){
+        kbFallback = data.meta.fallback_response;
+      }
+    })
+    .catch(err => {
+      // If the knowledge base can't be loaded (offline preview, wrong path,
+      // etc.) the dialogue still works — every question just gets the
+      // fallback rather than the page breaking.
+      console.warn('Langoua: impossible de charger la base de connaissances JSON —', err);
+      kbEntries = [];
+    });
+
+  function normalizeQuestion(q){
+    return String(q)
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  // Crude French stemming: drop a trailing plural "s" then truncate to a
+  // shared root, so "indépendance"/"indépendant" and "peul"/"peuls" count
+  // as the same signal without every grammatical form needing to be listed
+  // in the JSON.
+  function stem(word){
+    let w = word;
+    if(w.length > 3 && w.charAt(w.length - 1) === 's') w = w.slice(0, -1);
+    return w.length > 6 ? w.slice(0, 6) : w;
+  }
 
   function findAnswer(q){
-    const hit = ANSWERS.find(a => a.match.test(q));
-    if(hit) return hit.text;
-    const fallback = FALLBACKS.find(a => a.match.test(q));
-    return fallback ? fallback.text : FALLBACKS[FALLBACKS.length - 1].text;
+    const smallTalkHit = SMALL_TALK.find(a => a.match.test(q));
+    if(smallTalkHit) return smallTalkHit.text;
+
+    const normalized = normalizeQuestion(q);
+    const questionWords = normalized.split(/[^a-z0-9]+/).filter(w => w.length > 3 || w === 'sua');
+    const questionStems = questionWords.map(stem);
+
+    let best = null;
+    let bestScore = 0;
+    kbEntries.forEach(entry => {
+      let score = 0;
+      entry.words.forEach(w => {
+        if(questionStems.indexOf(stem(w)) !== -1){
+          score += GROUP_WORDS.has(w) ? 0.3 : 1;
+        }
+      });
+      if(score > bestScore){
+        bestScore = score;
+        best = entry;
+      }
+    });
+
+    // Require at least one real keyword match — a zero score means the
+    // question is genuinely outside the knowledge base.
+    if(best && bestScore > 0) return best.answer;
+    return kbFallback;
   }
 
   function appendMessage(text, who){
@@ -348,12 +405,19 @@ function toast(msg){
     busy = true;
     appendMessage(question.trim(), 'user');
     const typingRef = appendTyping();
-    const answer = findAnswer(question);
 
-    setTimeout(()=>{
+    // Wait for the knowledge base fetch to resolve (it's usually already
+    // done by the time someone types, but this avoids a race on first load)
+    // before picking an answer, so no question is ever answered against an
+    // empty, not-yet-loaded knowledge base.
+    Promise.all([
+      kbReady,
+      new Promise(resolve => setTimeout(resolve, 650))
+    ]).then(()=>{
+      const answer = findAnswer(question);
       typingRef.msg.classList.remove('dialogue__msg--typing');
       typewrite(typingRef.p, answer, ()=>{ busy = false; });
-    }, 650);
+    });
   }
 
   form.addEventListener('submit', (e)=>{
@@ -402,11 +466,11 @@ function toast(msg){
         toast('Inscription confirmée');
         form.reset();
       } else {
-        status.textContent = "Un souci est survenu , réessayez dans un instant.";
+        status.textContent = "Un souci est survenu — réessayez dans un instant.";
         status.classList.add('is-error');
       }
     } catch(err){
-      status.textContent = "Connexion impossible , vérifiez votre réseau et réessayez.";
+      status.textContent = "Connexion impossible — vérifiez votre réseau et réessayez.";
       status.classList.add('is-error');
     }
   });

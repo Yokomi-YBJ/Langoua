@@ -1,0 +1,376 @@
+{
+  "meta": {
+    "titre": "Base de connaissances — Histoire du Cameroun et peuples (Mambila, Mbum, Bamiléké, Gbaya)",
+    "version": "1.0",
+    "avertissement": "Ce fichier est une synthèse pédagogique construite à partir de sources publiques (voir 'sources' dans chaque entrée). L'histoire orale et la recherche académique sur ces sujets comportent des zones de débat et d'incertitude, signalées explicitement quand c'est le cas. Ce fichier n'est pas exhaustif et sera complété au fil du temps.",
+    "usage_ia": "Chaque entrée de 'entries' a des 'keywords' (regex-friendly, insensibles à la casse) à utiliser pour matcher la question de l'utilisateur, et un champ 'answer' prêt à afficher tel quel. Si aucune entrée ne correspond, utiliser 'fallback_response'.",
+    "fallback_response": "Je n'ai pas d'info là-dessus pour le moment — je suis encore en cours de construction. N'hésitez pas à reformuler ou à explorer un autre sujet."
+  },
+  "entries": [
+    {
+      "id": "histoire_generale_precolonial",
+      "groupe": "cameroun_general",
+      "titre": "Le Cameroun avant la colonisation",
+      "keywords": [
+        "précolonial",
+        "avant colonisation",
+        "royaumes cameroun",
+        "cameroun ancien"
+      ],
+      "answer": "Avant la colonisation européenne, le territoire aujourd'hui appelé Cameroun était occupé par une mosaïque de royaumes, chefferies et sociétés sans pouvoir central selon les régions : royaumes bamiléké et bamoun dans les Grassfields de l'Ouest, sultanats peuls (lamidats) dans le Nord après les jihads du XIXe siècle, royaumes tikar sur le plateau de l'Adamaoua, et de nombreux groupes organisés en chefferies de village ou en sociétés dites acéphales (sans chef centralisé) comme les Mambila avant leur installation sur la plaine des Tikar. Le nom \"Cameroun\" vient des explorateurs portugais qui, au XVe siècle, désignèrent l'estuaire du Wouri \"Rio dos Camarões\" (rivière des crevettes) à cause de l'abondance de crevettes qu'ils y trouvèrent.",
+      "sources": [
+        "Wikipédia FR - Histoire du Cameroun",
+        "Digithèque MJP"
+      ]
+    },
+    {
+      "id": "histoire_colonisation_allemande",
+      "groupe": "cameroun_general",
+      "titre": "Le protectorat allemand (1884-1916)",
+      "keywords": [
+        "allemand",
+        "kamerun",
+        "protectorat",
+        "colonisation allemande",
+        "1884"
+      ],
+      "answer": "Le Cameroun devient protectorat allemand (Kamerun) le 12 juillet 1884, à la suite d'un traité signé par l'explorateur Gustav Nachtigal avec des chefs douala à l'embouchure du Wouri. L'administration allemande développe des infrastructures (routes, voies ferrées, plantations) souvent au prix d'un travail forcé et d'une grande brutalité envers les populations locales, dont le souvenir reste vif dans plusieurs traditions orales régionales — par exemple chez les Mambila de la plaine des Tikar, où l'on raconte que les villageois fuyaient dans la forêt en étant pris pour cible. Le protectorat allemand prend fin avec la Première Guerre mondiale : après la défaite allemande, le territoire est occupé par les troupes franco-britanniques en 1916.",
+      "sources": [
+        "Wikipédia FR - Histoire du Cameroun",
+        "Trois Études sur les Mambila de Somié (Zeitlyn/Huɔmnuar/Mial/Mbe, 2000)"
+      ]
+    },
+    {
+      "id": "histoire_mandat_franco_britannique",
+      "groupe": "cameroun_general",
+      "titre": "Le partage franco-britannique (1916-1960)",
+      "keywords": [
+        "mandat",
+        "société des nations",
+        "sngc",
+        "onu tutelle",
+        "cameroun britannique",
+        "cameroun français",
+        "partage colonial"
+      ],
+      "answer": "Après la défaite allemande en 1916, le territoire est partagé entre la France (environ 80% du territoire, à l'est) et le Royaume-Uni (deux bandes étroites à l'ouest, administrées depuis le Nigeria voisin) sous mandat de la Société des Nations, puis sous tutelle de l'ONU à partir de 1946. Cette double administration a des conséquences durables : le Cameroun est aujourd'hui l'un des rares pays africains officiellement bilingue français-anglais, et les tensions entre les deux héritages coloniaux se sont ravivées dans la crise dite anglophone à partir de 2016-2017. L'administration française pratiquait une politique de gouvernement dit \"indirect\", s'appuyant sur les autorités locales existantes (comme les lamidats peuls ou les chefferies tikar) tout en imposant des obligations comme le travail forcé (corvée) en lieu et place de l'impôt.",
+      "sources": [
+        "Wikipédia FR - Histoire du Cameroun",
+        "Digithèque MJP",
+        "Trois Études sur les Mambila de Somié"
+      ]
+    },
+    {
+      "id": "histoire_independance",
+      "groupe": "cameroun_general",
+      "titre": "L'indépendance du Cameroun (1960)",
+      "keywords": [
+        "indépendance",
+        "1960",
+        "ahmadou ahidjo",
+        "réunification"
+      ],
+      "answer": "Le Cameroun oriental (sous administration française) accède à l'indépendance le 1er janvier 1960, sous la présidence d'Ahmadou Ahidjo. Le 1er octobre 1961, à la suite d'un plébiscite organisé par l'ONU dans le Cameroun britannique, la partie méridionale du Cameroun britannique (Southern Cameroons) rejoint le Cameroun indépendant tandis que la partie septentrionale rejoint le Nigeria — c'est la réunification, encore commémorée aujourd'hui. Ahmadou Ahidjo dirige le pays jusqu'à sa démission en 1982, remplacé par Paul Biya, toujours au pouvoir.",
+      "sources": [
+        "Wikipédia FR - Histoire du Cameroun",
+        "Ambassade du Cameroun"
+      ]
+    },
+    {
+      "id": "histoire_resistance_upc",
+      "groupe": "cameroun_general",
+      "titre": "La résistance à la colonisation et l'UPC",
+      "keywords": [
+        "résistance",
+        "upc",
+        "ruben um nyobé",
+        "guerre indépendance",
+        "répression coloniale",
+        "maquis"
+      ],
+      "answer": "La résistance à la colonisation française a pris une forme organisée avec l'Union des Populations du Cameroun (UPC), fondée en 1948, qui réclame l'indépendance immédiate et la réunification des deux Cameroun. Le mouvement est interdit en 1955 après des émeutes réprimées dans le sang, et sa lutte armée qui suit (1955-1971 environ, principalement dans les régions bassa et bamiléké) fait l'objet d'une répression très dure par l'administration française puis par le pouvoir camerounais post-indépendance. Ruben Um Nyobé, principal dirigeant de l'UPC, est tué par l'armée française en 1958. Cet épisode reste un sujet historiographique sensible et longtemps peu enseigné au Cameroun.",
+      "sources": [
+        "Wikipédia FR - Histoire du Cameroun",
+        "Digithèque MJP"
+      ]
+    },
+    {
+      "id": "bamileke_origine",
+      "groupe": "bamileke",
+      "titre": "Origine du peuple bamiléké",
+      "keywords": [
+        "origine bamiléké",
+        "bamileke origine",
+        "d'où viennent les bamiléké",
+        "migration bamiléké"
+      ],
+      "answer": "Les Bamiléké occupent aujourd'hui les hautes terres de l'Ouest du Cameroun (les \"Grassfields\"). Leur origine exacte reste débattue : une théorie populaire, largement répandue mais scientifiquement contestée, les fait descendre de migrations venues d'Égypte ancienne en passant par le bassin du Nil puis par les royaumes tikar avant de s'installer dans les Grassfields, probablement entre le XIVe et le XVIIe siècle. D'autres travaux les rattachent plus classiquement aux mouvements de peuplement bantous et semi-bantous de la région des Grassfields, en lien étroit avec les Bamoun et les autres peuples du plateau de l'Ouest. Le nom \"Bamiléké\" lui-même viendrait d'une déformation coloniale de l'expression \"mba lekeo\" (\"les gens de la montagne\" en langue bamoun), un exonyme donné de l'extérieur plutôt qu'une auto-désignation unique — les Bamiléké se définissent avant tout par leur chefferie d'origine (Bandjoun, Bafoussam, Bangangté, Baham, etc.) plutôt que par une identité \"bamiléké\" globale, qui est en partie une construction du XXe siècle.",
+      "note_incertitude": "L'hypothèse d'une origine égyptienne est populaire dans la mémoire collective bamiléké mais n'est pas validée par un consensus scientifique ferme ; elle doit être présentée comme une tradition/théorie plutôt que comme un fait établi.",
+      "sources": [
+        "Index Cameroun",
+        "Conseil Régional de l'Ouest",
+        "Wikipedia EN - Bamileke people"
+      ]
+    },
+    {
+      "id": "bamileke_organisation_sociale",
+      "groupe": "bamileke",
+      "titre": "Organisation sociale et chefferies bamiléké",
+      "keywords": [
+        "chefferie bamiléké",
+        "fon",
+        "organisation bamiléké",
+        "roi bamiléké",
+        "société bamiléké"
+      ],
+      "answer": "La société bamiléké est structurée en une centaine de chefferies (parfois appelées royaumes ou groupements), chacune dirigée par un chef traditionnel appelé Fo ou Fon, entouré de notables et de sociétés secrètes qui jouent un rôle politique, judiciaire et rituel important. Chaque chefferie a sa propre histoire, sa propre lignée dynastique et une identité forte, tout en partageant une langue, des coutumes et une organisation sociale proches avec les chefferies voisines. Le pays bamiléké compte parmi les régions les plus densément peuplées du Cameroun, ce qui a nourri, dès l'époque coloniale, d'importantes migrations bamiléké vers les grandes villes (Douala, Yaoundé) et vers d'autres régions du pays, où les Bamiléké sont aujourd'hui reconnus pour leur forte présence dans le commerce et l'entrepreneuriat.",
+      "sources": [
+        "Index Cameroun",
+        "Conseil Régional de l'Ouest"
+      ]
+    },
+    {
+      "id": "bamileke_population",
+      "groupe": "bamileke",
+      "titre": "Population bamiléké aujourd'hui",
+      "keywords": [
+        "population bamiléké",
+        "combien de bamiléké",
+        "démographie bamiléké"
+      ],
+      "answer": "Les Bamiléké forment l'un des groupes les plus nombreux du Cameroun : on estime leur population à environ 8,4 millions de personnes, soit un peu plus d'un cinquième (environ 20-21%) de la population totale du pays. Ils sont majoritaires dans la région de l'Ouest, mais aussi très présents à Douala et Yaoundé du fait de migrations économiques anciennes et continues.",
+      "note_incertitude": "Le Cameroun ne publie pas de recensement ethnique officiel régulier ; ce chiffre est une estimation issue de travaux démographiques et non une donnée censitaire d'État.",
+      "sources": [
+        "Wikipedia EN - Bamileke people"
+      ]
+    },
+    {
+      "id": "bamileke_guerre_upc",
+      "groupe": "bamileke",
+      "titre": "Le pays bamiléké et la guerre de l'UPC",
+      "keywords": [
+        "bamiléké upc",
+        "guerre bamiléké",
+        "répression bamiléké",
+        "maquis bamiléké"
+      ],
+      "answer": "Le pays bamiléké a été l'un des principaux théâtres de la lutte armée de l'UPC contre la France puis contre l'État camerounais indépendant, entre le milieu des années 1950 et le début des années 1970. Cette période de guerre et de répression, marquée par de lourdes pertes civiles, reste un sujet de mémoire sensible dans la région et fait l'objet depuis quelques années d'un travail de reconnaissance historique plus assumé, notamment autour de la figure de Ruben Um Nyobé.",
+      "sources": [
+        "Wikipédia FR - Histoire du Cameroun"
+      ]
+    },
+    {
+      "id": "mbum_origine",
+      "groupe": "mbum",
+      "titre": "Origine et installation des Mbum",
+      "keywords": [
+        "origine mbum",
+        "d'où viennent les mbum",
+        "migration mbum",
+        "mbum adamaoua"
+      ],
+      "answer": "Les Mbum (parfois écrit Mboum) sont un peuple installé principalement dans la région de l'Adamaoua, au centre-nord du Cameroun, autour de villes comme Ngaoundéré, Tibati et Tignère. Leur origine fait débat parmi les chercheurs : certaines traditions orales et travaux évoquent une origine liée à la vallée du Nil ou à la région du Kordofan (actuel Soudan), dans le cadre de grandes migrations est-ouest à travers la savane soudano-sahélienne ; d'autres analyses les rattachent plutôt aux mouvements de peuplement bantous venus du sud. Les Mbum sont considérés comme les habitants historiques de la région de l'Adamaoua avant l'arrivée des Peuls (Foulbé) et les jihads peuls du début du XIXe siècle, qui ont profondément bouleversé l'organisation politique de la région.",
+      "note_incertitude": "L'origine exacte des Mbum (Nil/Kordofan vs. migration bantoue) reste débattue dans la recherche académique ; aucun consensus définitif n'existe.",
+      "sources": [
+        "Persée",
+        "Academia.edu - travaux sur l'histoire de l'Adamaoua",
+        "Université de Ngaoundéré"
+      ]
+    },
+    {
+      "id": "mbum_jihad_peul",
+      "groupe": "mbum",
+      "titre": "Les Mbum face aux jihads peuls",
+      "keywords": [
+        "jihad",
+        "lamidat",
+        "ousman dan fodio",
+        "modibo adama",
+        "guerre sainte",
+        "foulbé",
+        "peul"
+      ],
+      "answer": "Au début du XIXe siècle, la région de l'Adamaoua est bouleversée par le jihad peul lancé dans le sillage du mouvement d'Ousman dan Fodio (Sokoto, actuel Nigeria). Des chefs peuls, dont le plus connu est Modibo Adama (qui donnera son nom à la région de l'Adamaoua), mènent des campagnes de conquête et d'islamisation qui soumettent ou repoussent de nombreux groupes déjà installés, dont les Mbum. Certaines chefferies mbum sont intégrées dans le système des lamidats peuls (comme celui de Ngaoundéré, fondé vers 1835), parfois en conservant une autorité locale sous suzeraineté peule, parfois en étant repoussées vers des zones plus reculées ou moins accessibles. Cette période a profondément marqué l'organisation sociale et politique de la région, et les rapports entre populations mbum et peules restent un sujet important de l'histoire régionale.",
+      "sources": [
+        "Persée",
+        "Université de Ngaoundéré - travaux sur l'Adamaoua"
+      ]
+    },
+    {
+      "id": "mbum_langue_culture",
+      "groupe": "mbum",
+      "titre": "Langue et culture mbum",
+      "keywords": [
+        "langue mbum",
+        "culture mbum",
+        "tradition mbum",
+        "société mbum"
+      ],
+      "answer": "Le mbum est une langue adamawa (une branche de la famille Niger-Congo), parlée dans la région de l'Adamaoua camerounais. La société mbum traditionnelle s'organisait autour de chefferies locales, avec une agriculture vivrière (mil, sorgho, arachide) et un artisanat (forge notamment) qui a longtemps joué un rôle économique et symbolique important, comme chez de nombreux peuples de la savane soudano-sahélienne.",
+      "sources": [
+        "Persée",
+        "travaux universitaires sur l'Adamaoua"
+      ]
+    },
+    {
+      "id": "gbaya_origine",
+      "groupe": "gbaya",
+      "titre": "Origine du peuple gbaya (Mbaya)",
+      "keywords": [
+        "gbaya",
+        "mbaya",
+        "origine gbaya",
+        "d'où viennent les gbaya"
+      ],
+      "answer": "Le peuple appelé Gbaya (également orthographié Mbaya, ou parfois Baya) est installé principalement dans l'est du Cameroun (région de l'Est, autour de Bertoua, Batouri, Yokadouma) ainsi qu'en République centrafricaine voisine, où les Gbaya forment l'un des groupes les plus nombreux du pays. \"Mbaya\" est une variante orthographique de \"Gbaya\" utilisée dans certaines sources et par les populations elles-mêmes selon les régions — il ne s'agit pas de deux peuples distincts mais bien du même groupe. Les Gbaya seraient arrivés dans leur zone d'implantation actuelle à la suite de migrations progressives depuis le nord et le nord-est, en partie sous la pression des razzias esclavagistes et des expansions des royaumes et sultanats voisins (dont les Foulbé) entre le XVIIIe et le XIXe siècle.",
+      "sources": [
+        "Recherche web - sources camerounaises et centrafricaines sur les Gbaya"
+      ]
+    },
+    {
+      "id": "gbaya_culture",
+      "groupe": "gbaya",
+      "titre": "Société et culture gbaya",
+      "keywords": [
+        "culture gbaya",
+        "société gbaya",
+        "tradition gbaya",
+        "gbaya cameroun"
+      ],
+      "answer": "La société gbaya traditionnelle est organisée en clans, sans royauté centralisée forte comparable à celle des Bamoun ou des Tikar — une organisation plus proche de sociétés dites acéphales ou à pouvoir diffus, où l'autorité repose davantage sur les chefs de clan et les anciens que sur un souverain unique. L'agriculture (manioc, arachide, maïs) et la chasse traditionnelle occupent une place importante dans l'économie et la culture gbaya, de même que des pratiques rituelles et initiatiques propres à chaque clan. Le gbaya est une langue oubanguienne (famille Niger-Congo), aujourd'hui parlée par plusieurs centaines de milliers de locuteurs entre le Cameroun et la Centrafrique.",
+      "sources": [
+        "Recherche web - sources camerounaises et centrafricaines sur les Gbaya"
+      ]
+    },
+    {
+      "id": "mambila_localisation",
+      "groupe": "mambila",
+      "titre": "Où vivent les Mambila",
+      "keywords": [
+        "où vivent les mambila",
+        "localisation mambila",
+        "plateau mambila",
+        "mambila plaine tikar"
+      ],
+      "answer": "Les Mambila (Bɔ̀ Bà en langue mambila, Jù Bà) sont installés à cheval sur la frontière Nigeria-Cameroun. La majorité vit sur le plateau Mambila au Nigeria, où leur population était estimée à environ 43 000 personnes. Au Cameroun, ils sont nettement moins nombreux (estimation ancienne de 10 000 à 15 000 personnes) et vivent principalement sur la plaine des Tikar, dans la région de l'Adamaoua, concentrés autour des villages d'Atta, Sonkolong et Somié, avec quelques implantations plus au nord dans la région du Nord-Ouest, près de la frontière nigériane (villages de Sabongari et Ly notamment). La plaine des Tikar, où ils se sont installés au cours des deux derniers siècles en descendant du plateau qui porte leur nom, est bordée par les escarpements du plateau de l'Adamaoua, du plateau Mambila et du plateau bamoun.",
+      "note_incertitude": "Les chiffres de population cités datent des recensements des années 1980 ; la population actuelle est probablement plus élevée mais des données précises et récentes manquent.",
+      "sources": [
+        "Trois Études sur les Mambila de Somié (Zeitlyn/Huɔmnuar/Mial/Mbe, 2000)",
+        "Virtual Institute of Mambila Studies (mambila.info)"
+      ]
+    },
+    {
+      "id": "mambila_installation_tikar",
+      "groupe": "mambila",
+      "titre": "L'installation des Mambila sur la plaine des Tikar",
+      "keywords": [
+        "migration mambila",
+        "descente plateau mambila",
+        "mambila tikar histoire"
+      ],
+      "answer": "Les Mambila installés au Cameroun sont, à l'origine, des populations venues du plateau Mambila (aujourd'hui au Nigeria), qui ont progressivement migré vers la plaine des Tikar au cours des deux derniers siècles. Sur le plateau, au Nigeria, les Mambila formaient une société dite acéphale, sans institution de chef centralisée comparable à celle des royaumes environnants — le rôle des chefs y était surtout rituel. En s'installant sur la plaine des Tikar, au contact des royaumes tikar déjà établis (une dizaine de royaumes selon les travaux de l'anthropologue Price, chacun organisé autour d'une capitale fortifiée), les Mambila et les Konja (un autre groupe voisin) ont adopté l'institution du chef (mgbe, mot emprunté au tikar) sans pour autant reprendre tout le système politique tikar, notamment l'usage des mascarades comme représentation rituelle du pouvoir du chef.",
+      "sources": [
+        "Trois Études sur les Mambila de Somié (Zeitlyn/Huɔmnuar/Mial/Mbe, 2000)"
+      ]
+    },
+    {
+      "id": "mambila_chefferie_somie",
+      "groupe": "mambila",
+      "titre": "La chefferie de Somié et sa lignée de chefs",
+      "keywords": [
+        "chef somié",
+        "chefferie mambila",
+        "konaka",
+        "ndi adam",
+        "liste chefs mambila",
+        "mgbe"
+      ],
+      "answer": "Somié (aussi appelé Ndeba) est l'un des trois principaux villages mambila du Cameroun avec Atta et Sonkolong. Sa chefferie, transmise en principe de manière adelphique (d'un frère à l'autre) avant de passer aux fils, est bien documentée grâce aux travaux de l'anthropologue David Zeitlyn, qui y a mené des recherches de terrain à partir de 1985. Une liste de chefs de Somié, reconstituée à partir de la mémoire villageoise et des archives coloniales, comprend notamment : Tulum et Ndinyura (fondateurs traditionnels), Chomo/Chókmo, Nyura (sous le règne duquel ont lieu les premiers contacts avec les Allemands), Menandi, puis Konaka (aussi transcrit Kolaka, chef d'environ 1923 à sa mort en novembre 1949), Ndi Étienne (chef de 1950 à 1953), Mɔgɔ Michel (1954-1976), Dega François (1977-2002) et Ndi Adam, installé chef le 21 juin 2003. Le chef de Somié, comme les autres \"chefs à la queue de buffle\" (mgbe ti) de la plaine des Tikar, dispose de symboles rituels spécifiques (tabouret, chasse-mouches en queue de buffle) et joue à la fois un rôle politique (arbitrage des disputes, travaux communautaires) et rituel (culte des crânes des chefs défunts, rite biennal du Ŋgwun).",
+      "note_incertitude": "Les dates et généalogies précoloniales (avant Konaka) reposent sur la mémoire orale villageoise et comportent des versions parfois contradictoires entre informateurs, ce que les chercheurs eux-mêmes signalent explicitement.",
+      "sources": [
+        "Trois Études sur les Mambila de Somié (Zeitlyn/Huɔmnuar/Mial/Mbe, 2000)",
+        "David Zeitlyn, Sample of One: The life of Diko Madeleine and the History of Somié in the Twentieth Century (2003, Evans-Pritchard Lectures, Oxford)",
+        "Wikipédia EN - Diko Madeleine"
+      ]
+    },
+    {
+      "id": "mambila_diko_madeleine",
+      "groupe": "mambila",
+      "titre": "Diko Madeleine, figure historique de Somié",
+      "keywords": [
+        "diko madeleine",
+        "première épouse chef somié",
+        "diko"
+      ],
+      "answer": "Diko Madeleine (née vers 1910 à Chana, alors au Nigeria, morte le 27 janvier 2005) est une figure historique importante de Somié. Première épouse du chef Konaka, elle joue un rôle central dans la transition entre la suzeraineté du lamido peul de Banyo, l'arrivée de l'administration coloniale française après la Première Guerre mondiale, puis l'arrivée du christianisme parmi les Mambila. Devenue ensuite mère du chef Ndi Étienne puis grand-mère du chef Ndi Adam, elle reste, jusqu'à sa mort, une conseillère non officielle mais très écoutée des affaires du village, et une source majeure pour la reconstitution de l'histoire de Somié au XXe siècle grâce aux entretiens menés avec l'anthropologue David Zeitlyn.",
+      "sources": [
+        "David Zeitlyn, Sample of One (2003, Evans-Pritchard Lectures, Oxford)",
+        "Wikipédia EN - Diko Madeleine"
+      ]
+    },
+    {
+      "id": "mambila_colonisation",
+      "groupe": "mambila",
+      "titre": "Les Mambila face à la colonisation",
+      "keywords": [
+        "mambila colonisation",
+        "mambila allemands",
+        "mambila français",
+        "route coloniale mambila"
+      ],
+      "answer": "Les Allemands construisirent, avant la Première Guerre mondiale, une route reliant Baliburg (aujourd'hui Bali, dans le Nord-Ouest) à Banyo, traversant la plaine des Tikar par Somié. Cette route a laissé peu de souvenirs positifs chez les Mambila du Cameroun : les Allemands sont surtout restés dans la mémoire locale comme ayant réquisitionné de force des porteurs, dont beaucoup ne revenaient jamais, et des récits évoquent des villageois fuyant dans la forêt sous les tirs. Après la Première Guerre mondiale, cette portion du territoire passe sous administration française, qui impose le travail forcé (corvée) en lieu et place de l'impôt — une continuité de contrainte que la tradition orale associe directement au souvenir allemand. Contrairement à leurs voisins Tikar, les Mambila semblent avoir été relativement peu affectés par le commerce transsaharien d'esclaves vers la côte, mais ils étaient soumis à un tribut régulier envers le lamido peul de Banyo, qui a cessé peu avant l'indépendance.",
+      "sources": [
+        "Trois Études sur les Mambila de Somié (Zeitlyn/Huɔmnuar/Mial/Mbe, 2000)",
+        "Sample of One (Zeitlyn, 2003)"
+      ]
+    },
+    {
+      "id": "mambila_religion_cang_sua",
+      "groupe": "mambila",
+      "titre": "Religion traditionnelle mambila : Càŋ et le sua",
+      "keywords": [
+        "religion mambila",
+        "sua",
+        "càŋ",
+        "dieu mambila",
+        "sorcellerie mambila",
+        "divination mambila"
+      ],
+      "answer": "La religion traditionnelle mambila s'organise autour de Càŋ, le créateur et dieu suprême, et du sua, un ensemble de rites qui recouvre à la fois des cérémonies à masques et des serments prêtés notamment pour clore une dispute au palais du chef ou se prémunir contre la sorcellerie. Un trait distinctif souvent relevé par les chercheurs est l'absence quasi totale de culte des ancêtres chez les Mambila, à la différence de nombreux peuples voisins des Grassfields comme les Bamiléké, chez qui ce culte est central. La maladie est généralement attribuée soit à Càŋ (cause \"naturelle\", à accepter et traiter sans chercher de coupable), soit à la sorcellerie humaine, dont la détection passe notamment par la divination par araignées ou crabes (appelée ŋgam dù), seule forme de divination jugée recevable pour accuser formellement un sorcier lors d'une audience.",
+      "sources": [
+        "Trois Études sur les Mambila de Somié (Zeitlyn/Huɔmnuar/Mial/Mbe, 2000)"
+      ]
+    },
+    {
+      "id": "mambila_economie_cafe",
+      "groupe": "mambila",
+      "titre": "Économie mambila : agriculture et café",
+      "keywords": [
+        "économie mambila",
+        "café mambila",
+        "agriculture mambila",
+        "marché mambila"
+      ],
+      "answer": "L'économie des villages mambila de la plaine des Tikar repose historiquement sur l'agriculture vivrière (maïs, manioc, ignames, arachides), le maïs ayant largement supplanté le sorgho comme culture principale au cours du XXe siècle. La culture du café, introduite dès les années 1930 mais développée à grande échelle seulement à partir des années 1950, est devenue la principale culture de rente et une source de tensions nouvelles autour de l'héritage des plantations, dans une société qui pratiquait traditionnellement un partage égalitaire des biens entre héritiers plutôt qu'une transmission à l'aîné. Le marché hebdomadaire de Somié, qui se tenait initialement selon la semaine traditionnelle mambila de dix jours avant de passer à un rythme hebdomadaire vers 1952, reste un lieu central d'échange et de sociabilité.",
+      "sources": [
+        "Trois Études sur les Mambila de Somié (Zeitlyn/Huɔmnuar/Mial/Mbe, 2000)"
+      ]
+    },
+    {
+      "id": "mambila_meek_premieres_etudes",
+      "groupe": "mambila",
+      "titre": "Les premières études sur les Mambila",
+      "keywords": [
+        "meek mambila",
+        "première étude mambila",
+        "rehfisch",
+        "recherche mambila histoire"
+      ],
+      "answer": "Le premier travail ethnographique publié sur les Mambila est celui de l'administrateur colonial britannique C.K. Meek, en 1931, mais il n'a passé que deux semaines sur le plateau avant de devoir le quitter pour cause de maladie — ce qui, de l'aveu même des chercheurs qui lui ont succédé, rend son travail sujet à caution sur de nombreux points. Des officiers coloniaux britanniques ultérieurs, notamment Percival et du Boulay, ont laissé des rapports jugés plus fiables. Le travail de référence reste celui de l'anthropologue Farnham Rehfisch, qui a mené une étude de terrain approfondie dans le village nigérian de Warwar en 1953-1954. Sur le versant camerounais, il n'existait aucune documentation ethnographique systématique avant les recherches de David Zeitlyn, débutées en 1985 à Somié et poursuivies pendant plusieurs décennies, qui constituent aujourd'hui la source la plus riche sur les Mambila du Cameroun.",
+      "sources": [
+        "Trois Études sur les Mambila de Somié (Zeitlyn/Huɔmnuar/Mial/Mbe, 2000)",
+        "Virtual Institute of Mambila Studies (mambila.info)"
+      ]
+    }
+  ]
+}
