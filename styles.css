@@ -1,6 +1,6 @@
 /* ==========================================================================
-   LANGOUA , racines et mémoire du Cameroun
-   Direction : terre, tissage, bois , pas de verre, pas de néon, pas de blobs.
+   LANGOUA — racines et mémoire du Cameroun
+   Direction : terre, tissage, bois — pas de verre, pas de néon, pas de blobs.
    Palette : crème maïs #F2E6CC · bois brûlé #2B1D12 · terracotta #C1652F
              sauge #5C7A5E · ocre bois #8A6D3B
    ========================================================================== */
@@ -67,7 +67,7 @@ input,select{font:inherit;color:inherit;}
 
 /* ============ WOVEN TEXTURE (signature motif, structural not decorative) ============
    A diamond frieze inspired by Cameroonian textile weaving, used only as a
-   section separator , never as background wallpaper or glow. */
+   section separator — never as background wallpaper or glow. */
 .frieze{
   height:28px;
   background:var(--wood);
@@ -258,6 +258,12 @@ header#siteHeader{
   user-select:none;
 }
 .tree-label--root{fill:var(--cream);}
+.tree-label--placeholder{
+  fill:var(--wood-soft);
+  font-style:italic;
+  font-weight:500;
+  font-size:10.5px;
+}
 .tree-sublabel{
   font-family:var(--mono);
   font-size:9px;
@@ -266,6 +272,89 @@ header#siteHeader{
   pointer-events:none;
   user-select:none;
 }
+
+/* ---- "+" add-member button rendered on each card ---- */
+.tree-add-btn{
+  cursor:pointer;
+}
+.tree-add-btn circle{
+  fill:var(--terracotta);
+  stroke:var(--cream);
+  stroke-width:1.5;
+  transition:fill .15s var(--ease-soft);
+}
+.tree-add-btn:hover circle, .tree-add-btn:focus circle{fill:var(--terracotta-deep);}
+.tree-add-btn text{
+  fill:var(--cream);
+  font-family:var(--sans);
+  font-size:12px;
+  font-weight:700;
+  text-anchor:middle;
+  dominant-baseline:middle;
+  pointer-events:none;
+  user-select:none;
+}
+
+.arbre__stage-foot{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;
+}
+
+/* ---- Mini add-member form panel, positioned over the tree canvas ---- */
+.member-form{
+  position:absolute;
+  z-index:5;
+  top:14px;
+  left:14px;
+  width:min(280px, calc(100% - 28px));
+  background:var(--wood);
+  color:var(--cream);
+  border-radius:14px;
+  padding:1.1rem 1.2rem 1.3rem;
+  box-shadow:0 16px 34px -14px rgba(43,29,18,.55);
+}
+.member-form[hidden]{display:none;}
+.member-form__head{
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+  margin-bottom:.9rem;
+  font-family:var(--serif);font-weight:600;font-size:1rem;
+}
+.member-form__head b{font-weight:600;color:var(--terracotta-deep);background:var(--cream);padding:0 .25em;border-radius:3px;}
+.member-form__close{
+  width:26px;height:26px;border-radius:50%;position:relative;flex-shrink:0;
+  border:1.5px solid rgba(242,230,204,0.25);
+  transition:border-color .2s var(--ease), background .2s var(--ease);
+}
+.member-form__close:hover, .member-form__close:focus-visible{border-color:var(--terracotta);background:rgba(193,101,47,0.16);}
+.member-form__close span{
+  position:absolute;top:50%;left:50%;width:11px;height:1.4px;background:var(--cream);border-radius:2px;
+}
+.member-form__close span:first-child{transform:translate(-50%,-50%) rotate(45deg);}
+.member-form__close span:last-child{transform:translate(-50%,-50%) rotate(-45deg);}
+
+.member-form form{display:flex;flex-direction:column;gap:.85rem;}
+.member-form .field{display:flex;flex-direction:column;gap:.4rem;font-size:.8rem;font-weight:600;color:var(--cream-deep);}
+.member-form .field input[type="text"]{
+  background:var(--wood-soft);border:1.5px solid rgba(242,230,204,0.16);
+  border-radius:9px;padding:.6rem .75rem;color:var(--cream);font-size:.92rem;font-weight:400;
+  transition:border-color .25s var(--ease);
+}
+.member-form .field input[type="text"]:focus{border-color:var(--terracotta);}
+.member-form .radio-row{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.1rem;}
+.member-form .radio-pill{position:relative;}
+.member-form .radio-pill input{position:absolute;opacity:0;inset:0;cursor:pointer;}
+.member-form .radio-pill span{
+  display:block;text-align:center;padding:.42rem .3rem;border-radius:100px;
+  border:1.5px solid rgba(242,230,204,0.2);font-weight:500;font-size:.72rem;
+  transition:background .2s var(--ease), border-color .2s var(--ease);
+}
+.member-form .radio-pill input:checked + span{background:var(--terracotta);border-color:var(--terracotta);color:var(--cream);}
+.member-form .radio-pill input:focus-visible + span{outline:2px solid var(--terracotta);outline-offset:2px;}
+.member-form__submit{width:100%;justify-content:center;padding:.65rem 1rem;font-size:.88rem;}
+.member-form__error{
+  font-size:.76rem;color:#E8A18A;background:rgba(193,101,47,0.18);
+  border-radius:8px;padding:.5rem .7rem;
+}
+.member-form__error[hidden]{display:none;}
 
 /* ============ DIALOGUE (AI memory demo) ============ */
 .dialogue{background:var(--wood);color:var(--cream);padding:clamp(64px,9vw,110px) 0;}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Langoua - Racines et mémoire du Cameroun</title>
+<title>Langoua — Racines et mémoire du Cameroun</title>
 <meta name="description" content="Langoua rassemble votre arbre généalogique et l'histoire du Cameroun dans un même geste. Construisez votre lignée, interrogez la mémoire collective.">
 <link rel="icon" type="image/png" href="assets/logo_langoua.png">
 <link rel="stylesheet" href="styles.css">
@@ -57,18 +57,18 @@
     <div class="frieze__row"></div>
   </div>
 
-  <!-- ================= ARBRE GÉNÉALOGIQUE , démo interactive ================= -->
+  <!-- ================= ARBRE GÉNÉALOGIQUE — démo interactive ================= -->
   <section class="arbre" id="arbre">
     <div class="wrap">
       <div class="section-head">
         <span class="section-num">Premier geste</span>
         <h2>Faites pousser votre lignée.</h2>
-        <p>Ajoutez un ancêtre, une branche apparaît. Essayez , rien n'est encore enregistré, c'est un aperçu du geste réel.</p>
+        <p>Touchez le « + » sur une carte pour ajouter un enfant, un conjoint ou un parent. Tout reste dans ce navigateur — c'est un aperçu du geste réel.</p>
       </div>
 
       <div class="arbre__stage">
         <div class="arbre__canvas-wrap" id="treeCanvasWrap">
-          <svg class="arbre__canvas" id="treeCanvas" role="img" aria-label="Arbre généalogique, exemple illustratif">
+          <svg class="arbre__canvas" id="treeCanvas" role="img" aria-label="Arbre généalogique interactif">
             <g id="treeRoot"></g>
           </svg>
           <div class="arbre__zoom-controls" aria-hidden="true">
@@ -76,8 +76,37 @@
             <button type="button" class="arbre__zoom-btn" id="treeZoomOut" aria-label="Dézoomer">−</button>
             <button type="button" class="arbre__zoom-btn arbre__zoom-btn--reset" id="treeZoomReset" aria-label="Recentrer">⤾</button>
           </div>
+
+          <div class="member-form" id="memberForm" hidden>
+            <form id="memberFormInner">
+              <div class="member-form__head">
+                <span id="memberFormTitle">Ajouter un membre</span>
+                <button type="button" class="member-form__close" id="memberFormClose" aria-label="Fermer">
+                  <span></span><span></span>
+                </button>
+              </div>
+              <label class="field">
+                <span>Prénom</span>
+                <input type="text" id="memberFormName" maxlength="24" required autocomplete="off">
+              </label>
+              <div class="field field--radio-group" id="memberFormRelationField">
+                <span>Lien avec <b id="memberFormAnchorName">…</b></span>
+                <span class="radio-row" id="memberFormRelationRow">
+                  <label class="radio-pill"><input type="radio" name="member-relation" value="child" checked><span>Enfant</span></label>
+                  <label class="radio-pill"><input type="radio" name="member-relation" value="spouse"><span>Conjoint·e</span></label>
+                  <label class="radio-pill"><input type="radio" name="member-relation" value="sibling"><span>Frère / Sœur</span></label>
+                  <label class="radio-pill"><input type="radio" name="member-relation" value="parent"><span>Parent</span></label>
+                </span>
+              </div>
+              <button type="submit" class="btn btn-solid member-form__submit">Ajouter</button>
+              <p class="member-form__error" id="memberFormError" hidden></p>
+            </form>
+          </div>
         </div>
-        <p class="arbre__hint">Exemple illustratif , déplacez et zoomez pour explorer. Les données réelles remplaceront cette lignée fictive une fois votre arbre créé.</p>
+        <div class="arbre__stage-foot">
+          <p class="arbre__hint">Arbre fictif de démonstration, enregistré dans votre navigateur uniquement.</p>
+          <button type="button" class="btn btn-text" id="treeResetData">Réinitialiser l'arbre</button>
+        </div>
       </div>
     </div>
   </section>
@@ -87,13 +116,13 @@
     <div class="frieze__row"></div>
   </div>
 
-  <!-- ================= DIALOGUE AVEC LA MÉMOIRE , démo interactive ================= -->
+  <!-- ================= DIALOGUE AVEC LA MÉMOIRE — démo interactive ================= -->
   <section class="dialogue" id="dialogue">
     <div class="wrap">
       <div class="section-head section-head--light">
         <span class="section-num">Second geste</span>
         <h2>Interrogez la mémoire collective.</h2>
-        <p>Posez une question à la mémoire de Langoua , nourrie des archives de musées et des lignées rendues publiques.</p>
+        <p>Posez une question à la mémoire de Langoua — nourrie des archives de musées et des lignées rendues publiques.</p>
       </div>
 
       <div class="dialogue__stage">
@@ -114,7 +143,7 @@
           <input type="text" id="dialogueInput" placeholder="Posez votre question…" maxlength="140" autocomplete="off">
           <button type="submit" class="btn btn-solid">Demander</button>
         </form>
-        <p class="dialogue__note">Aperçu de démonstration , les réponses ci-dessus illustrent le ton de Langoua, la vraie IA s'appuiera sur les archives des musées partenaires.</p>
+        <p class="dialogue__note">Aperçu de démonstration — les réponses ci-dessus illustrent le ton de Langoua, la vraie IA s'appuiera sur les archives des musées partenaires.</p>
       </div>
     </div>
   </section>
@@ -126,7 +155,7 @@
       <p class="mission__text">
         On ne construit pas un avenir sur une mémoire trouée. <span class="rv">Langoua est né d'un constat</span> :
         les récits de nos aînés se perdent plus vite que les archives ne se numérisent.
-        <span class="rv">Chaque arbre planté nourrit la mémoire commune</span> , chaque question posée
+        <span class="rv">Chaque arbre planté nourrit la mémoire commune</span> — chaque question posée
         à l'histoire du pays redonne un visage à celles et ceux que l'école ne cite pas toujours.
       </p>
       <div class="mission__grid">
@@ -166,7 +195,7 @@
 
   <footer class="footer">
     <div class="wrap footer__inner">
-      <span>© <span id="year"></span> Langoua , Racines et mémoire du Cameroun</span>
+      <span>© <span id="year"></span> Langoua — Racines et mémoire du Cameroun</span>
       <a href="#top" class="footer__top">Remonter ↑</a>
     </div>
   </footer>

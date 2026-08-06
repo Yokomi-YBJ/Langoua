@@ -58,7 +58,7 @@ function toast(msg){
 })();
 
 /* ======================================================
-   ARBRE GÉNÉALOGIQUE , D3.js hierarchical family tree
+   ARBRE GÉNÉALOGIQUE — D3.js hierarchical family tree, editable
    Reproduces the classic "D3.js family tree" layout style:
    - generations stacked top to bottom (d3.tree)
    - spouses drawn as adjacent cards joined by a short link
@@ -67,11 +67,20 @@ function toast(msg){
    - rectangular cards, thin borders, centered labels
    - an empty dashed placeholder card for a childless couple
    - wheel-zoom + drag-to-pan via d3-zoom
-   Data is fictional and lives only in this file (FAMILY_DATA).
+
+   Data model: a FLAT list of people keyed by id (not a nested
+   object), because the user can add a member in any direction —
+   child, spouse, or PARENT. A parent addition has to become the
+   new top of the tree, which a nested "children" structure can't
+   express without re-nesting everything; a flat list with
+   parentId/partnerId links can. The hierarchy actually rendered
+   by d3.hierarchy is rebuilt from this flat list on every change.
+
+   Persisted to localStorage so it survives a reload, as requested.
 ====================================================== */
 (function(){
   if(typeof d3 === 'undefined'){
-    console.warn('Langoua: D3.js n\'a pas pu être chargé , la démonstration de l\'arbre est indisponible.');
+    console.warn('Langoua: D3.js n\'a pas pu être chargé — la démonstration de l\'arbre est indisponible.');
     return;
   }
 
@@ -80,47 +89,76 @@ function toast(msg){
   const rootG = document.getElementById('treeRoot');
   if(!svgEl || !wrapEl || !rootG) return;
 
+  const STORAGE_KEY = 'langoua_family_tree_v1';
+
   /* ----------------------------------------------------
-     Fictional family data. Each "unit" is a couple (or a
-     single person) with its own children array. A couple
-     with an empty children array still renders one dashed
-     placeholder card, matching the reference screenshots.
+     Default fictional family, as a flat list. Each person:
+       { id, name, partnerId, parentId }
+     - partnerId links two people as a couple (symmetric).
+     - parentId points to ONE of the two parents in a couple
+       (or a single parent); the other parent, if any, is
+       found via that parent's partnerId. This is enough to
+       reconstruct full parent-child grouping.
+     - childless: true marks a couple that deliberately has
+       no children yet, so the empty dashed placeholder card
+       renders under them (matching the reference style).
   ---------------------------------------------------- */
-  const FAMILY_DATA = {
-    partner: 'Isabelle',
-    name: 'Jean',
-    root: true,
-    children: [
-      {
-        name: 'Kévin',
-        partner: 'Emma',
-        children: [
-          { name: 'Aaron' },
-          { name: 'Sarah' },
-          {
-            name: 'James',
-            partner: 'Léa',
-            children: [
-              { name: 'Rose' },
-              { name: 'Ange' }
-            ]
-          }
-        ]
-      },
-      {
-        name: 'Ann',
-        partner: 'Georges',
-        children: [
-          { name: 'Marc' },
-          {
-            name: 'Hannah',
-            partner: 'Williams',
-            children: [] // childless couple -> empty placeholder card
-          }
-        ]
-      }
-    ]
-  };
+  const DEFAULT_PEOPLE = [
+    { id:'jean',     name:'Jean',     partnerId:'isabelle', parentId:null },
+    { id:'isabelle', name:'Isabelle', partnerId:'jean',     parentId:null },
+
+    { id:'kevin',  name:'Kévin', partnerId:'emma', parentId:'jean' },
+    { id:'emma',   name:'Emma',  partnerId:'kevin', parentId:null },
+    { id:'ann',    name:'Ann',   partnerId:'georges', parentId:'jean' },
+    { id:'georges',name:'Georges', partnerId:'ann', parentId:null },
+
+    { id:'aaron', name:'Aaron', partnerId:null, parentId:'kevin' },
+    { id:'sarah', name:'Sarah', partnerId:null, parentId:'kevin' },
+    { id:'james', name:'James', partnerId:'lea', parentId:'kevin' },
+    { id:'lea',   name:'Léa',   partnerId:'james', parentId:null },
+
+    { id:'marc',    name:'Marc',    partnerId:null, parentId:'ann' },
+    { id:'hannah',  name:'Hannah',  partnerId:'williams', parentId:'ann', childless:true },
+    { id:'williams',name:'Williams',partnerId:'hannah', parentId:null },
+
+    { id:'rose', name:'Rose', partnerId:null, parentId:'james' },
+    { id:'ange', name:'Ange', partnerId:null, parentId:'james' }
+  ];
+
+  /* ----------------------------------------------------
+     Persistence
+  ---------------------------------------------------- */
+  function loadPeople(){
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if(!raw) return DEFAULT_PEOPLE.map(p => Object.assign({}, p));
+      const parsed = JSON.parse(raw);
+      if(Array.isArray(parsed) && parsed.length) return parsed;
+      return DEFAULT_PEOPLE.map(p => Object.assign({}, p));
+    } catch(e){
+      console.warn('Langoua: lecture localStorage impossible, arbre par défaut utilisé —', e);
+      return DEFAULT_PEOPLE.map(p => Object.assign({}, p));
+    }
+  }
+
+  function savePeople(){
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(people));
+    } catch(e){
+      console.warn('Langoua: écriture localStorage impossible — l\'ajout ne sera pas conservé après rechargement.', e);
+    }
+  }
+
+  let people = loadPeople();
+  let idCounter = 0;
+
+  function makeId(name){
+    idCounter++;
+    const base = String(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+    return (base || 'membre') + '-' + Date.now().toString(36) + idCounter;
+  }
+
+  function findPerson(id){ return people.find(p => p.id === id) || null; }
 
   /* ----------------------------------------------------
      Layout constants, tuned to match the reference: compact
@@ -132,197 +170,228 @@ function toast(msg){
   const SPOUSE_GAP = 6;        // gap between the two spouse cards
   const LEVEL_HEIGHT = 96;     // vertical distance between generations
   const SIBLING_GAP = 26;      // horizontal gap d3.tree uses between units
+  const ADD_BTN_R = 9;         // radius of the "+" button on each card
 
   /* ----------------------------------------------------
-     Convert FAMILY_DATA into a d3.hierarchy-friendly tree
-     where each "unit" (single person or couple) is one node.
+     Rebuild a d3.hierarchy-friendly nested tree from the flat
+     `people` list. A "unit" is one person, or a person + their
+     partner if they have one — each unit becomes one hierarchy
+     node. The root unit is whichever person (or couple) has no
+     parentId; if a parent gets added above the current root,
+     that new person naturally becomes the parentless one and
+     therefore the new root on the next rebuild.
   ---------------------------------------------------- */
-  function toHierarchyNode(unit){
-    return {
-      name: unit.name,
-      partner: unit.partner || null,
-      root: !!unit.root,
-      childless: !!(unit.partner && unit.children && unit.children.length === 0),
-      children: (unit.children && unit.children.length) ? unit.children.map(toHierarchyNode) : undefined
-    };
-  }
-
-  const rootData = d3.hierarchy(toHierarchyNode(FAMILY_DATA));
-
-  // Each unit's rendered width depends on whether it's a couple (two cards
-  // + gap) or a single person (one card) , d3.tree's default separation
-  // assumes equal-width nodes, so we widen the layout's node size to the
-  // widest unit and center narrower ones within that slot.
-  const UNIT_W = CARD_W * 2 + SPOUSE_GAP;
-
-  const treeLayout = d3.tree()
-    .nodeSize([UNIT_W + SIBLING_GAP, LEVEL_HEIGHT])
-    .separation((a, b) => a.parent === b.parent ? 1 : 1.2);
-
-  treeLayout(rootData);
-
-  const allNodes = rootData.descendants();
-  const allLinks = rootData.links();
-
-  // d3.tree lays out nodes with (x = across, y = down); the reference
-  // screenshots are top-to-bottom, so x/y map directly to horizontal/
-  // vertical screen position without any swap.
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  allNodes.forEach(n => {
-    minX = Math.min(minX, n.x - UNIT_W / 2);
-    maxX = Math.max(maxX, n.x + UNIT_W / 2);
-    minY = Math.min(minY, n.y);
-    maxY = Math.max(maxY, n.y + CARD_H);
-  });
-  const contentWidth = maxX - minX;
-  const contentHeight = maxY - minY;
-  const PADDING = 40;
-
-  /* ----------------------------------------------------
-     SVG setup
-  ---------------------------------------------------- */
-  const svg = d3.select(svgEl);
-  const root = d3.select(rootG);
-  root.selectAll('*').remove();
-
-  const viewW = contentWidth + PADDING * 2;
-  const viewH = contentHeight + PADDING * 2;
-  svg.attr('viewBox', `0 0 ${viewW} ${viewH}`);
-
-  const offsetX = PADDING - minX;
-  const offsetY = PADDING - minY;
-
-  /* ----------------------------------------------------
-     Links , drawn first so cards sit on top.
-     1) Spouse link: short straight segment between the two
-        cards of a couple.
-     2) Parent→child elbow link: vertical, then horizontal,
-        then vertical again, starting at the midpoint under
-        the parent couple (or single parent) and landing on
-        top of the child unit's midpoint , the classic
-        right-angle "elbow" connector from the reference.
-  ---------------------------------------------------- */
-  const linkLayer = root.append('g').attr('class', 'tree-link-layer');
-
-  allNodes.forEach(n => {
-    if(n.data.partner){
-      const cx = n.x + offsetX;
-      const cy = n.y + offsetY + CARD_H / 2;
-      const leftEdge = cx - SPOUSE_GAP / 2;
-      const rightEdge = cx + SPOUSE_GAP / 2;
-      linkLayer.append('line')
-        .attr('class', 'tree-spouse-link')
-        .attr('x1', leftEdge).attr('y1', cy)
-        .attr('x2', rightEdge).attr('y2', cy);
-    }
-  });
-
-  allLinks.forEach(link => {
-    const parentCx = link.source.x + offsetX;
-    const parentBottomY = link.source.y + offsetY + CARD_H;
-    const childCx = link.target.x + offsetX;
-    const childTopY = link.target.y + offsetY;
-    const midY = parentBottomY + (childTopY - parentBottomY) / 2;
-
-    const d = `M ${parentCx} ${parentBottomY}
-               L ${parentCx} ${midY}
-               L ${childCx} ${midY}
-               L ${childCx} ${childTopY}`;
-    linkLayer.append('path')
-      .attr('class', 'tree-link')
-      .attr('d', d);
-  });
-
-  /* ----------------------------------------------------
-     Cards , one <g> per unit, containing either one card
-     (single person) or two adjacent cards (couple), each
-     with a centered name label. A childless couple also
-     gets a dashed empty placeholder card below it, exactly
-     as seen in the reference screenshot.
-  ---------------------------------------------------- */
-  const nodeLayer = root.append('g').attr('class', 'tree-node-layer');
-
-  function appendCard(g, cx, cy, label, isRoot){
-    g.append('rect')
-      .attr('class', 'tree-card' + (isRoot ? ' tree-card--root' : ''))
-      .attr('x', cx - CARD_W / 2)
-      .attr('y', cy)
-      .attr('width', CARD_W)
-      .attr('height', CARD_H)
-      .attr('rx', 4);
-    g.append('text')
-      .attr('class', 'tree-label' + (isRoot ? ' tree-label--root' : ''))
-      .attr('x', cx)
-      .attr('y', cy + CARD_H / 2)
-      .text(label);
-  }
-
-  allNodes.forEach(n => {
-    const g = nodeLayer.append('g').attr('class', 'tree-unit');
-    const cx = n.x + offsetX;
-    const topY = n.y + offsetY;
-    const isRoot = !!n.data.root;
-
-    if(n.data.partner){
-      const leftCx = cx - (CARD_W + SPOUSE_GAP) / 2;
-      const rightCx = cx + (CARD_W + SPOUSE_GAP) / 2;
-      appendCard(g, leftCx, topY, n.data.name, isRoot);
-      appendCard(g, rightCx, topY, n.data.partner, false);
-
-      if(n.data.childless){
-        // Empty dashed placeholder card one generation below, matching
-        // the reference screenshot's blank rectangle for a childless pair.
-        const placeholderY = topY + LEVEL_HEIGHT;
-        linkLayer.append('path')
-          .attr('class', 'tree-link')
-          .attr('d', `M ${cx} ${topY + CARD_H}
-                      L ${cx} ${placeholderY + CARD_H / 2}
-                      L ${cx} ${placeholderY + CARD_H / 2}`);
-        g.append('rect')
-          .attr('class', 'tree-card tree-card--empty')
-          .attr('x', cx - CARD_W / 2)
-          .attr('y', placeholderY)
-          .attr('width', CARD_W)
-          .attr('height', CARD_H)
-          .attr('rx', 4);
+  function buildHierarchy(){
+    const byId = new Map(people.map(p => [p.id, p]));
+    const childrenByParentId = new Map();
+    people.forEach(p => {
+      if(p.parentId){
+        if(!childrenByParentId.has(p.parentId)) childrenByParentId.set(p.parentId, []);
+        childrenByParentId.get(p.parentId).push(p);
       }
-    } else {
-      appendCard(g, cx, topY, n.data.name, isRoot);
-    }
-  });
-
-  /* ----------------------------------------------------
-     Zoom & pan , d3-zoom, matching the reference's mouse-
-     wheel-to-zoom / drag-to-pan behaviour. Buttons provide
-     the same actions for touch/keyboard users.
-  ---------------------------------------------------- */
-  const zoomBehavior = d3.zoom()
-    .scaleExtent([0.4, 2.5])
-    .on('zoom', (event) => {
-      root.attr('transform', event.transform);
     });
 
-  svg.call(zoomBehavior);
+    const renderedUnitIds = new Set(); // person ids already placed in a unit, to avoid rendering a partner twice
 
-  // Initial view: fit the whole tree in the visible area, centered.
-  function fitToView(){
-    const wrapRect = wrapEl.getBoundingClientRect();
-    const scale = Math.min(
-      wrapRect.width / viewW,
-      wrapRect.height / viewH,
-      1
-    ) * 0.92;
-    const tx = (wrapRect.width - viewW * scale) / 2;
-    const ty = (wrapRect.height - viewH * scale) / 2;
-    svg.call(
-      zoomBehavior.transform,
-      d3.zoomIdentity.translate(tx, ty).scale(scale)
-    );
+    function unitChildrenOf(person){
+      // Children are recorded against exactly one parent id; gather them
+      // from whichever of the two partners they were attached to.
+      const ownKids = childrenByParentId.get(person.id) || [];
+      const partnerKids = person.partnerId ? (childrenByParentId.get(person.partnerId) || []) : [];
+      const merged = ownKids.concat(partnerKids.filter(k => ownKids.indexOf(k) === -1));
+      return merged;
+    }
+
+    function toNode(person){
+      renderedUnitIds.add(person.id);
+      const partner = person.partnerId ? byId.get(person.partnerId) : null;
+      if(partner) renderedUnitIds.add(partner.id);
+
+      const kids = unitChildrenOf(person);
+      return {
+        id: person.id,
+        partnerId: partner ? partner.id : null,
+        name: person.name,
+        partner: partner ? partner.name : null,
+        placeholder: !!person.placeholder,
+        partnerPlaceholder: !!(partner && partner.placeholder),
+        root: !person.parentId && !(partner && partner.parentId),
+        childless: !!(partner && kids.length === 0),
+        children: kids.length ? kids.map(toNode) : undefined
+      };
+    }
+
+    // Root unit: a person with no parentId, preferring one whose partner
+    // also has no parentId (a "founding couple") over a lone parentless
+    // partner of someone who does have a parentId.
+    let rootPerson = people.find(p => {
+      if(p.parentId) return false;
+      const partner = p.partnerId ? byId.get(p.partnerId) : null;
+      return !partner || !partner.parentId;
+    });
+    if(!rootPerson) rootPerson = people[0];
+
+    return d3.hierarchy(toNode(rootPerson));
   }
 
-  // svg has no viewBox-driven CSS sizing race here since width/height come
-  // from the wrap element's CSS (100%); run after layout has settled.
-  requestAnimationFrame(fitToView);
+  /* ----------------------------------------------------
+     Full render: rebuilds layout + SVG from scratch. Called on
+     first load and after every add-member action. Re-rendering
+     the whole tree (rather than patching) keeps this in sync
+     with the flat data model with far less code, and the tree
+     stays small enough in this demo for that to be instant.
+  ---------------------------------------------------- */
+  let zoomBehavior = null;
+  let svg = null;
+  let rootSel = null;
+  let currentViewW = 0, currentViewH = 0;
+
+  function render(preserveView){
+    const rootData = buildHierarchy();
+
+    const UNIT_W = CARD_W * 2 + SPOUSE_GAP;
+    const treeLayout = d3.tree()
+      .nodeSize([UNIT_W + SIBLING_GAP, LEVEL_HEIGHT])
+      .separation((a, b) => a.parent === b.parent ? 1 : 1.2);
+    treeLayout(rootData);
+
+    const allNodes = rootData.descendants();
+    const allLinks = rootData.links();
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    allNodes.forEach(n => {
+      minX = Math.min(minX, n.x - UNIT_W / 2);
+      maxX = Math.max(maxX, n.x + UNIT_W / 2);
+      minY = Math.min(minY, n.y);
+      maxY = Math.max(maxY, n.y + CARD_H + (n.data.childless ? LEVEL_HEIGHT : 0));
+    });
+    const contentWidth = maxX - minX;
+    const contentHeight = maxY - minY;
+    const PADDING = 40;
+
+    if(!svg){
+      svg = d3.select(svgEl);
+      rootSel = d3.select(rootG);
+    }
+    rootSel.selectAll('*').remove();
+
+    currentViewW = contentWidth + PADDING * 2;
+    currentViewH = contentHeight + PADDING * 2;
+    svg.attr('viewBox', `0 0 ${currentViewW} ${currentViewH}`);
+
+    const offsetX = PADDING - minX;
+    const offsetY = PADDING - minY;
+
+    const linkLayer = rootSel.append('g').attr('class', 'tree-link-layer');
+
+    allNodes.forEach(n => {
+      if(n.data.partner){
+        const cx = n.x + offsetX;
+        const cy = n.y + offsetY + CARD_H / 2;
+        linkLayer.append('line')
+          .attr('class', 'tree-spouse-link')
+          .attr('x1', cx - SPOUSE_GAP / 2).attr('y1', cy)
+          .attr('x2', cx + SPOUSE_GAP / 2).attr('y2', cy);
+      }
+    });
+
+    allLinks.forEach(link => {
+      const parentCx = link.source.x + offsetX;
+      const parentBottomY = link.source.y + offsetY + CARD_H;
+      const childCx = link.target.x + offsetX;
+      const childTopY = link.target.y + offsetY;
+      const midY = parentBottomY + (childTopY - parentBottomY) / 2;
+      linkLayer.append('path')
+        .attr('class', 'tree-link')
+        .attr('d', `M ${parentCx} ${parentBottomY} L ${parentCx} ${midY} L ${childCx} ${midY} L ${childCx} ${childTopY}`);
+    });
+
+    const nodeLayer = rootSel.append('g').attr('class', 'tree-node-layer');
+
+    function appendCard(g, cx, cy, label, isRoot, personId, isPlaceholder){
+      g.append('rect')
+        .attr('class', 'tree-card' + (isRoot ? ' tree-card--root' : '') + (isPlaceholder ? ' tree-card--empty' : ''))
+        .attr('x', cx - CARD_W / 2).attr('y', cy)
+        .attr('width', CARD_W).attr('height', CARD_H)
+        .attr('rx', 4);
+      g.append('text')
+        .attr('class', 'tree-label' + (isRoot ? ' tree-label--root' : '') + (isPlaceholder ? ' tree-label--placeholder' : ''))
+        .attr('x', cx).attr('y', cy + CARD_H / 2)
+        .text(label);
+
+      // "+" add-member button, top-right corner of the card
+      const btn = g.append('g')
+        .attr('class', 'tree-add-btn')
+        .attr('tabindex', '0')
+        .attr('role', 'button')
+        .attr('aria-label', 'Ajouter un membre lié à ' + label)
+        .attr('transform', `translate(${cx + CARD_W / 2}, ${cy})`);
+      btn.append('circle').attr('r', ADD_BTN_R);
+      btn.append('text').attr('y', 0.5).text('+');
+      btn.on('click', (event) => {
+        event.stopPropagation();
+        openMemberForm(personId, cx + CARD_W / 2, cy);
+      });
+      btn.on('keydown', (event) => {
+        if(event.key === 'Enter' || event.key === ' '){
+          event.preventDefault();
+          openMemberForm(personId, cx + CARD_W / 2, cy);
+        }
+      });
+    }
+
+    allNodes.forEach(n => {
+      const g = nodeLayer.append('g').attr('class', 'tree-unit');
+      const cx = n.x + offsetX;
+      const topY = n.y + offsetY;
+      const isRoot = !!n.data.root;
+
+      if(n.data.partner){
+        const leftCx = cx - (CARD_W + SPOUSE_GAP) / 2;
+        const rightCx = cx + (CARD_W + SPOUSE_GAP) / 2;
+        appendCard(g, leftCx, topY, n.data.name, isRoot, n.data.id, n.data.placeholder);
+        appendCard(g, rightCx, topY, n.data.partner, false, n.data.partnerId, n.data.partnerPlaceholder);
+
+        if(n.data.childless){
+          const placeholderY = topY + LEVEL_HEIGHT;
+          linkLayer.append('path')
+            .attr('class', 'tree-link')
+            .attr('d', `M ${cx} ${topY + CARD_H} L ${cx} ${placeholderY + CARD_H / 2} L ${cx} ${placeholderY + CARD_H / 2}`);
+          g.append('rect')
+            .attr('class', 'tree-card tree-card--empty')
+            .attr('x', cx - CARD_W / 2).attr('y', placeholderY)
+            .attr('width', CARD_W).attr('height', CARD_H)
+            .attr('rx', 4);
+        }
+      } else {
+        appendCard(g, cx, topY, n.data.name, isRoot, n.data.id, n.data.placeholder);
+      }
+    });
+
+    if(!zoomBehavior){
+      zoomBehavior = d3.zoom()
+        .scaleExtent([0.4, 2.5])
+        .on('zoom', (event) => { rootSel.attr('transform', event.transform); });
+      svg.call(zoomBehavior);
+    }
+
+    if(preserveView){
+      // Keep whatever pan/zoom the user currently has instead of jumping
+      // back to a fitted view every time a member is added.
+    } else {
+      requestAnimationFrame(fitToView);
+    }
+  }
+
+  function fitToView(){
+    if(!svg || !zoomBehavior) return;
+    const wrapRect = wrapEl.getBoundingClientRect();
+    const scale = Math.min(wrapRect.width / currentViewW, wrapRect.height / currentViewH, 1) * 0.92;
+    const tx = (wrapRect.width - currentViewW * scale) / 2;
+    const ty = (wrapRect.height - currentViewH * scale) / 2;
+    svg.call(zoomBehavior.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
+  }
+
   window.addEventListener('resize', fitToView, { passive: true });
 
   const zoomInBtn = document.getElementById('treeZoomIn');
@@ -331,12 +400,157 @@ function toast(msg){
   if(zoomInBtn) zoomInBtn.addEventListener('click', () => svg.transition().duration(200).call(zoomBehavior.scaleBy, 1.3));
   if(zoomOutBtn) zoomOutBtn.addEventListener('click', () => svg.transition().duration(200).call(zoomBehavior.scaleBy, 0.75));
   if(zoomResetBtn) zoomResetBtn.addEventListener('click', fitToView);
+
+  const resetDataBtn = document.getElementById('treeResetData');
+  if(resetDataBtn){
+    resetDataBtn.addEventListener('click', () => {
+      people = DEFAULT_PEOPLE.map(p => Object.assign({}, p));
+      savePeople();
+      closeMemberForm();
+      render(false);
+    });
+  }
+
+  /* ----------------------------------------------------
+     Add-member mini form: opened by a card's "+" button.
+     Supports adding a child, a spouse, or a parent of the
+     clicked person — the three relation types requested.
+  ---------------------------------------------------- */
+  const formPanel = document.getElementById('memberForm');
+  const formInner = document.getElementById('memberFormInner');
+  const formNameInput = document.getElementById('memberFormName');
+  const formAnchorName = document.getElementById('memberFormAnchorName');
+  const formError = document.getElementById('memberFormError');
+  const formClose = document.getElementById('memberFormClose');
+  const formRelationRow = document.getElementById('memberFormRelationRow');
+
+  let activeAnchorId = null;
+
+  function openMemberForm(personId, svgX, svgY){
+    const person = findPerson(personId);
+    if(!person || !formPanel) return;
+    activeAnchorId = personId;
+    formAnchorName.textContent = person.name;
+    formError.hidden = true;
+    formError.textContent = '';
+    formNameInput.value = '';
+
+    // A person who already has a partner can't be given a second one —
+    // hide that option rather than silently overwriting the existing bond.
+    const spouseOption = formRelationRow.querySelector('input[value="spouse"]');
+    const spouseLabel = spouseOption ? spouseOption.closest('.radio-pill') : null;
+    if(spouseLabel) spouseLabel.style.display = person.partnerId ? 'none' : '';
+    if(person.partnerId && spouseOption && spouseOption.checked){
+      formRelationRow.querySelector('input[value="child"]').checked = true;
+    }
+
+    // A person who already has a parentId (or a partner who does) can't
+    // get a second parent recorded through this simple demo model.
+    const parentOption = formRelationRow.querySelector('input[value="parent"]');
+    const parentLabel = parentOption ? parentOption.closest('.radio-pill') : null;
+    const partner = person.partnerId ? findPerson(person.partnerId) : null;
+    const alreadyHasParent = !!(person.parentId || (partner && partner.parentId));
+    if(parentLabel) parentLabel.style.display = alreadyHasParent ? 'none' : '';
+    if(alreadyHasParent && parentOption && parentOption.checked){
+      formRelationRow.querySelector('input[value="child"]').checked = true;
+    }
+
+    formPanel.hidden = false;
+    formNameInput.focus();
+  }
+
+  function closeMemberForm(){
+    if(!formPanel) return;
+    formPanel.hidden = true;
+    activeAnchorId = null;
+  }
+
+  if(formClose) formClose.addEventListener('click', closeMemberForm);
+  if(wrapEl){
+    wrapEl.addEventListener('click', (event) => {
+      // Click on empty canvas space closes the form (but not clicks that
+      // bubble from the form itself or from a card's "+" button).
+      if(formPanel && !formPanel.hidden && event.target === svgEl){
+        closeMemberForm();
+      }
+    });
+  }
+  document.addEventListener('keydown', (event) => {
+    if(event.key === 'Escape' && formPanel && !formPanel.hidden) closeMemberForm();
+  });
+
+  if(formInner){
+    formInner.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if(!activeAnchorId) return;
+      const anchor = findPerson(activeAnchorId);
+      if(!anchor) return;
+
+      const name = formNameInput.value.trim();
+      if(!name){
+        formError.textContent = 'Merci d\'indiquer un prénom.';
+        formError.hidden = false;
+        formNameInput.focus();
+        return;
+      }
+
+      const relation = (formRelationRow.querySelector('input[name="member-relation"]:checked') || {}).value || 'child';
+      const newId = makeId(name);
+
+      if(relation === 'spouse'){
+        if(anchor.partnerId){
+          formError.textContent = anchor.name + ' a déjà un·e conjoint·e dans cet arbre.';
+          formError.hidden = false;
+          return;
+        }
+        people.push({ id:newId, name, partnerId:anchor.id, parentId:null, childless:true });
+        anchor.partnerId = newId;
+      } else if(relation === 'parent'){
+        const partner = anchor.partnerId ? findPerson(anchor.partnerId) : null;
+        if(anchor.parentId || (partner && partner.parentId)){
+          formError.textContent = 'Un parent est déjà enregistré pour ' + anchor.name + '.';
+          formError.hidden = false;
+          return;
+        }
+        people.push({ id:newId, name, partnerId:null, parentId:null });
+        anchor.parentId = newId;
+      } else if(relation === 'sibling'){
+        // A sibling is "another child of the same parent(s)". If the
+        // clicked person has no recorded parent yet, we create a discreet
+        // placeholder parent first (rendered as a dashed, italic "Parent
+        // inconnu" card) so the new sibling has somewhere to attach — the
+        // user can rename that placeholder later via its own "+" button.
+        let parentId = anchor.parentId;
+        if(!parentId){
+          const anchorPartner = anchor.partnerId ? findPerson(anchor.partnerId) : null;
+          parentId = anchorPartner ? anchorPartner.parentId : null;
+        }
+        if(!parentId){
+          const placeholderId = makeId('parent-inconnu');
+          people.push({ id:placeholderId, name:'Parent inconnu', partnerId:null, parentId:null, placeholder:true });
+          anchor.parentId = placeholderId;
+          parentId = placeholderId;
+        }
+        people.push({ id:newId, name, partnerId:null, parentId:parentId });
+      } else {
+        // child — attach to the clicked person directly (unitChildrenOf
+        // also picks up children recorded against their partner).
+        people.push({ id:newId, name, partnerId:null, parentId:anchor.id });
+      }
+
+      savePeople();
+      closeMemberForm();
+      render(true);
+    });
+  }
+
+  render(false);
 })();
 
 /* ======================================================
-   DIALOGUE , simulated historical-memory Q&A
+   DIALOGUE — simulated historical-memory Q&A
    Canned, clearly-labelled demo answers (see .dialogue__note
-   in the markup). No network calls to a real AI , this loads
+   in the markup). No network calls to a real AI — this loads
    a local JSON knowledge base (data/histoire_cameroun_peuples.json)
    and matches the question's keywords against it.
 ====================================================== */
@@ -347,7 +561,7 @@ function toast(msg){
   const suggestions = document.getElementById('dialogueSuggestions');
   if(!panel || !form || !input) return;
 
-  // Small talk that isn't historical content stays local , the JSON file is
+  // Small talk that isn't historical content stays local — the JSON file is
   // reserved for actual Cameroon history / peoples knowledge.
   const SMALL_TALK = [
     {
@@ -356,24 +570,24 @@ function toast(msg){
     },
     {
       match: /^(bonjour|salut|bonsoir|hello|coucou|cc)\b/i,
-      text: "Bonjour ! Posez-moi une question sur l'histoire du Cameroun ou sur la généalogie , je réponds ici à un aperçu limité de sujets pour cette démonstration."
+      text: "Bonjour ! Posez-moi une question sur l'histoire du Cameroun ou sur la généalogie — je réponds ici à un aperçu limité de sujets pour cette démonstration."
     },
     {
       match: /merci|super|top|génial/i,
-      text: "Avec plaisir. N'hésitez pas à essayer une autre question , sur un royaume, une figure historique, ou la façon de reconstituer une lignée ancienne."
+      text: "Avec plaisir. N'hésitez pas à essayer une autre question — sur un royaume, une figure historique, ou la façon de reconstituer une lignée ancienne."
     }
   ];
 
-  const DEFAULT_FALLBACK = "Je n'ai pas d'info là-dessus pour le moment , je suis encore en cours de construction. N'hésitez pas à reformuler ou à explorer un autre sujet.";
+  const DEFAULT_FALLBACK = "Je n'ai pas d'info là-dessus pour le moment — je suis encore en cours de construction. N'hésitez pas à reformuler ou à explorer un autre sujet.";
 
   const STOPWORDS = new Set(['de','des','du','le','la','les','un','une','et','en','au','aux','à','a','sur','pour','avec','dans','ce','qui','que','ces','ses','son','sa','ont','est','sont','par']);
-  // Words too generic to usefully distinguish entries , they appear across
+  // Words too generic to usefully distinguish entries — they appear across
   // many topics (e.g. "cameroun" is in nearly every answer) and would
   // otherwise win ties on questions they have nothing specific to do with.
   const GENERIC_WORDS = new Set(['cameroun','peuple','peuples','histoire','région','villages','village']);
   // Group names (mambila, mbum, bamiléké, gbaya...) appear in the keywords
   // of nearly every entry belonging to that group, so on their own they're
-  // a weak signal , scored lower so a specific keyword (e.g. "sua", "peul")
+  // a weak signal — scored lower so a specific keyword (e.g. "sua", "peul")
   // always wins the entry that actually covers the question, while a group
   // name alone is still enough to avoid a false "no info" fallback for a
   // plain question like "où vivent les Mambila".
@@ -408,7 +622,7 @@ function toast(msg){
         // "chef somié") are exploded into individual significant words.
         // Matching is then scored per-entry by how many distinct keyword
         // words appear in the question, rather than requiring a phrase to
-        // appear verbatim , "d'où viennent les Bamiléké" then matches the
+        // appear verbatim — "d'où viennent les Bamiléké" then matches the
         // same entry as "origine bamiléké" without needing every possible
         // phrasing spelled out in the JSON.
         kbEntries = data.entries.map(entry => {
@@ -423,9 +637,9 @@ function toast(msg){
     })
     .catch(err => {
       // If the knowledge base can't be loaded (offline preview, wrong path,
-      // etc.) the dialogue still works , every question just gets the
+      // etc.) the dialogue still works — every question just gets the
       // fallback rather than the page breaking.
-      console.warn('Langoua: impossible de charger la base de connaissances JSON ,', err);
+      console.warn('Langoua: impossible de charger la base de connaissances JSON —', err);
       kbEntries = [];
     });
 
@@ -468,7 +682,7 @@ function toast(msg){
       }
     });
 
-    // Require at least one real keyword match , a zero score means the
+    // Require at least one real keyword match — a zero score means the
     // question is genuinely outside the knowledge base.
     if(best && bestScore > 0) return best.answer;
     return kbFallback;
@@ -583,11 +797,11 @@ function toast(msg){
         toast('Inscription confirmée');
         form.reset();
       } else {
-        status.textContent = "Un souci est survenu , réessayez dans un instant.";
+        status.textContent = "Un souci est survenu — réessayez dans un instant.";
         status.classList.add('is-error');
       }
     } catch(err){
-      status.textContent = "Connexion impossible , vérifiez votre réseau et réessayez.";
+      status.textContent = "Connexion impossible — vérifiez votre réseau et réessayez.";
       status.classList.add('is-error');
     }
   });
