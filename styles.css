@@ -1,6 +1,6 @@
 /* ==========================================================================
-   LANGOUA — racines et mémoire du Cameroun
-   Direction : terre, tissage, bois — pas de verre, pas de néon, pas de blobs.
+   LANGOUA , racines et mémoire du Cameroun
+   Direction : terre, tissage, bois , pas de verre, pas de néon, pas de blobs.
    Palette : crème maïs #F2E6CC · bois brûlé #2B1D12 · terracotta #C1652F
              sauge #5C7A5E · ocre bois #8A6D3B
    ========================================================================== */
@@ -67,7 +67,7 @@ input,select{font:inherit;color:inherit;}
 
 /* ============ WOVEN TEXTURE (signature motif, structural not decorative) ============
    A diamond frieze inspired by Cameroonian textile weaving, used only as a
-   section separator — never as background wallpaper or glow. */
+   section separator , never as background wallpaper or glow. */
 .frieze{
   height:28px;
   background:var(--wood);

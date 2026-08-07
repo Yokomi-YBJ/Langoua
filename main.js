@@ -58,7 +58,7 @@ function toast(msg){
 })();
 
 /* ======================================================
-   ARBRE GÉNÉALOGIQUE — D3.js hierarchical family tree, editable
+   ARBRE GÉNÉALOGIQUE , D3.js hierarchical family tree, editable
    Reproduces the classic "D3.js family tree" layout style:
    - generations stacked top to bottom (d3.tree)
    - spouses drawn as adjacent cards joined by a short link
@@ -69,7 +69,7 @@ function toast(msg){
    - wheel-zoom + drag-to-pan via d3-zoom
 
    Data model: a FLAT list of people keyed by id (not a nested
-   object), because the user can add a member in any direction —
+   object), because the user can add a member in any direction ,
    child, spouse, or PARENT. A parent addition has to become the
    new top of the tree, which a nested "children" structure can't
    express without re-nesting everything; a flat list with
@@ -80,7 +80,7 @@ function toast(msg){
 ====================================================== */
 (function(){
   if(typeof d3 === 'undefined'){
-    console.warn('Langoua: D3.js n\'a pas pu être chargé — la démonstration de l\'arbre est indisponible.');
+    console.warn('Langoua: D3.js n\'a pas pu être chargé , la démonstration de l\'arbre est indisponible.');
     return;
   }
 
@@ -136,7 +136,7 @@ function toast(msg){
       if(Array.isArray(parsed) && parsed.length) return parsed;
       return DEFAULT_PEOPLE.map(p => Object.assign({}, p));
     } catch(e){
-      console.warn('Langoua: lecture localStorage impossible, arbre par défaut utilisé —', e);
+      console.warn('Langoua: lecture localStorage impossible, arbre par défaut utilisé ,', e);
       return DEFAULT_PEOPLE.map(p => Object.assign({}, p));
     }
   }
@@ -145,7 +145,7 @@ function toast(msg){
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(people));
     } catch(e){
-      console.warn('Langoua: écriture localStorage impossible — l\'ajout ne sera pas conservé après rechargement.', e);
+      console.warn('Langoua: écriture localStorage impossible , l\'ajout ne sera pas conservé après rechargement.', e);
     }
   }
 
@@ -175,7 +175,7 @@ function toast(msg){
   /* ----------------------------------------------------
      Rebuild a d3.hierarchy-friendly nested tree from the flat
      `people` list. A "unit" is one person, or a person + their
-     partner if they have one — each unit becomes one hierarchy
+     partner if they have one , each unit becomes one hierarchy
      node. The root unit is whichever person (or couple) has no
      parentId; if a parent gets added above the current root,
      that new person naturally becomes the parentless one and
@@ -297,13 +297,20 @@ function toast(msg){
 
     allLinks.forEach(link => {
       const parentCx = link.source.x + offsetX;
-      const parentBottomY = link.source.y + offsetY + CARD_H;
+      // The descent line starts at the same height as the short spouse-link
+      // segment (vertical middle of the cards), not at the bottom edge of
+      // the cards. This is what the reference screenshots do: the line
+      // visibly continues from the husband/wife junction point downward,
+      // so it reads as "this couple, together" rather than pointing at
+      // either individual card. For a single parent (no partner), that
+      // same vertical position is used for consistency.
+      const parentJunctionY = link.source.y + offsetY + CARD_H / 2;
       const childCx = link.target.x + offsetX;
       const childTopY = link.target.y + offsetY;
-      const midY = parentBottomY + (childTopY - parentBottomY) / 2;
+      const midY = parentJunctionY + (childTopY - parentJunctionY) / 2;
       linkLayer.append('path')
         .attr('class', 'tree-link')
-        .attr('d', `M ${parentCx} ${parentBottomY} L ${parentCx} ${midY} L ${childCx} ${midY} L ${childCx} ${childTopY}`);
+        .attr('d', `M ${parentCx} ${parentJunctionY} L ${parentCx} ${midY} L ${childCx} ${midY} L ${childCx} ${childTopY}`);
     });
 
     const nodeLayer = rootSel.append('g').attr('class', 'tree-node-layer');
@@ -414,7 +421,7 @@ function toast(msg){
   /* ----------------------------------------------------
      Add-member mini form: opened by a card's "+" button.
      Supports adding a child, a spouse, or a parent of the
-     clicked person — the three relation types requested.
+     clicked person , the three relation types requested.
   ---------------------------------------------------- */
   const formPanel = document.getElementById('memberForm');
   const formInner = document.getElementById('memberFormInner');
@@ -435,7 +442,7 @@ function toast(msg){
     formError.textContent = '';
     formNameInput.value = '';
 
-    // A person who already has a partner can't be given a second one —
+    // A person who already has a partner can't be given a second one ,
     // hide that option rather than silently overwriting the existing bond.
     const spouseOption = formRelationRow.querySelector('input[value="spouse"]');
     const spouseLabel = spouseOption ? spouseOption.closest('.radio-pill') : null;
@@ -444,12 +451,13 @@ function toast(msg){
       formRelationRow.querySelector('input[value="child"]').checked = true;
     }
 
-    // A person who already has a parentId (or a partner who does) can't
-    // get a second parent recorded through this simple demo model.
+    // A person who already has a parentId can't get a second parent
+    // recorded through this simple demo model. Their spouse's own parent
+    // status is irrelevant here , two married people have separate
+    // bloodlines, so it must never gate this option.
     const parentOption = formRelationRow.querySelector('input[value="parent"]');
     const parentLabel = parentOption ? parentOption.closest('.radio-pill') : null;
-    const partner = person.partnerId ? findPerson(person.partnerId) : null;
-    const alreadyHasParent = !!(person.parentId || (partner && partner.parentId));
+    const alreadyHasParent = !!person.parentId;
     if(parentLabel) parentLabel.style.display = alreadyHasParent ? 'none' : '';
     if(alreadyHasParent && parentOption && parentOption.checked){
       formRelationRow.querySelector('input[value="child"]').checked = true;
@@ -506,8 +514,12 @@ function toast(msg){
         people.push({ id:newId, name, partnerId:anchor.id, parentId:null, childless:true });
         anchor.partnerId = newId;
       } else if(relation === 'parent'){
-        const partner = anchor.partnerId ? findPerson(anchor.partnerId) : null;
-        if(anchor.parentId || (partner && partner.parentId)){
+        // Only the clicked person's OWN parentId matters here. Their
+        // spouse having (or not having) a recorded parent is irrelevant ,
+        // two married people have separate bloodlines by definition, so
+        // Ann already having a parent must never block Georges from
+        // getting his own.
+        if(anchor.parentId){
           formError.textContent = 'Un parent est déjà enregistré pour ' + anchor.name + '.';
           formError.hidden = false;
           return;
@@ -515,16 +527,18 @@ function toast(msg){
         people.push({ id:newId, name, partnerId:null, parentId:null });
         anchor.parentId = newId;
       } else if(relation === 'sibling'){
-        // A sibling is "another child of the same parent(s)". If the
-        // clicked person has no recorded parent yet, we create a discreet
-        // placeholder parent first (rendered as a dashed, italic "Parent
-        // inconnu" card) so the new sibling has somewhere to attach — the
-        // user can rename that placeholder later via its own "+" button.
+        // A sibling is "another child of the SAME parent(s) as the person
+        // clicked" , and only that person's own lineage, never their
+        // spouse's. A spouse is, by definition, not a blood relative, so
+        // their parentId must never be borrowed here: doing so would make
+        // the new sibling share a parent with their own in-law, which is
+        // exactly the kind of incorrect (and uncomfortable) family
+        // structure this needs to avoid. If the clicked person has no
+        // recorded parent yet, we create a discreet placeholder parent for
+        // THEM specifically (rendered as a dashed, italic "Parent inconnu"
+        // card) so the new sibling has somewhere to attach , the user can
+        // flesh that placeholder out later via its own "+" button.
         let parentId = anchor.parentId;
-        if(!parentId){
-          const anchorPartner = anchor.partnerId ? findPerson(anchor.partnerId) : null;
-          parentId = anchorPartner ? anchorPartner.parentId : null;
-        }
         if(!parentId){
           const placeholderId = makeId('parent-inconnu');
           people.push({ id:placeholderId, name:'Parent inconnu', partnerId:null, parentId:null, placeholder:true });
@@ -533,7 +547,7 @@ function toast(msg){
         }
         people.push({ id:newId, name, partnerId:null, parentId:parentId });
       } else {
-        // child — attach to the clicked person directly (unitChildrenOf
+        // child , attach to the clicked person directly (unitChildrenOf
         // also picks up children recorded against their partner).
         people.push({ id:newId, name, partnerId:null, parentId:anchor.id });
       }
@@ -548,9 +562,9 @@ function toast(msg){
 })();
 
 /* ======================================================
-   DIALOGUE — simulated historical-memory Q&A
+   DIALOGUE , simulated historical-memory Q&A
    Canned, clearly-labelled demo answers (see .dialogue__note
-   in the markup). No network calls to a real AI — this loads
+   in the markup). No network calls to a real AI , this loads
    a local JSON knowledge base (data/histoire_cameroun_peuples.json)
    and matches the question's keywords against it.
 ====================================================== */
@@ -561,7 +575,7 @@ function toast(msg){
   const suggestions = document.getElementById('dialogueSuggestions');
   if(!panel || !form || !input) return;
 
-  // Small talk that isn't historical content stays local — the JSON file is
+  // Small talk that isn't historical content stays local , the JSON file is
   // reserved for actual Cameroon history / peoples knowledge.
   const SMALL_TALK = [
     {
@@ -570,24 +584,24 @@ function toast(msg){
     },
     {
       match: /^(bonjour|salut|bonsoir|hello|coucou|cc)\b/i,
-      text: "Bonjour ! Posez-moi une question sur l'histoire du Cameroun ou sur la généalogie — je réponds ici à un aperçu limité de sujets pour cette démonstration."
+      text: "Bonjour ! Posez-moi une question sur l'histoire du Cameroun ou sur la généalogie , je réponds ici à un aperçu limité de sujets pour cette démonstration."
     },
     {
       match: /merci|super|top|génial/i,
-      text: "Avec plaisir. N'hésitez pas à essayer une autre question — sur un royaume, une figure historique, ou la façon de reconstituer une lignée ancienne."
+      text: "Avec plaisir. N'hésitez pas à essayer une autre question , sur un royaume, une figure historique, ou la façon de reconstituer une lignée ancienne."
     }
   ];
 
-  const DEFAULT_FALLBACK = "Je n'ai pas d'info là-dessus pour le moment — je suis encore en cours de construction. N'hésitez pas à reformuler ou à explorer un autre sujet.";
+  const DEFAULT_FALLBACK = "Je n'ai pas d'info là-dessus pour le moment , je suis encore en cours de construction. N'hésitez pas à reformuler ou à explorer un autre sujet.";
 
   const STOPWORDS = new Set(['de','des','du','le','la','les','un','une','et','en','au','aux','à','a','sur','pour','avec','dans','ce','qui','que','ces','ses','son','sa','ont','est','sont','par']);
-  // Words too generic to usefully distinguish entries — they appear across
+  // Words too generic to usefully distinguish entries , they appear across
   // many topics (e.g. "cameroun" is in nearly every answer) and would
   // otherwise win ties on questions they have nothing specific to do with.
   const GENERIC_WORDS = new Set(['cameroun','peuple','peuples','histoire','région','villages','village']);
   // Group names (mambila, mbum, bamiléké, gbaya...) appear in the keywords
   // of nearly every entry belonging to that group, so on their own they're
-  // a weak signal — scored lower so a specific keyword (e.g. "sua", "peul")
+  // a weak signal , scored lower so a specific keyword (e.g. "sua", "peul")
   // always wins the entry that actually covers the question, while a group
   // name alone is still enough to avoid a false "no info" fallback for a
   // plain question like "où vivent les Mambila".
@@ -622,7 +636,7 @@ function toast(msg){
         // "chef somié") are exploded into individual significant words.
         // Matching is then scored per-entry by how many distinct keyword
         // words appear in the question, rather than requiring a phrase to
-        // appear verbatim — "d'où viennent les Bamiléké" then matches the
+        // appear verbatim , "d'où viennent les Bamiléké" then matches the
         // same entry as "origine bamiléké" without needing every possible
         // phrasing spelled out in the JSON.
         kbEntries = data.entries.map(entry => {
@@ -637,9 +651,9 @@ function toast(msg){
     })
     .catch(err => {
       // If the knowledge base can't be loaded (offline preview, wrong path,
-      // etc.) the dialogue still works — every question just gets the
+      // etc.) the dialogue still works , every question just gets the
       // fallback rather than the page breaking.
-      console.warn('Langoua: impossible de charger la base de connaissances JSON —', err);
+      console.warn('Langoua: impossible de charger la base de connaissances JSON ,', err);
       kbEntries = [];
     });
 
@@ -682,7 +696,7 @@ function toast(msg){
       }
     });
 
-    // Require at least one real keyword match — a zero score means the
+    // Require at least one real keyword match , a zero score means the
     // question is genuinely outside the knowledge base.
     if(best && bestScore > 0) return best.answer;
     return kbFallback;
@@ -718,12 +732,28 @@ function toast(msg){
     return { msg, p };
   }
 
+  function isPanelScrolledToBottom(){
+    // Small tolerance so "close enough to the bottom" still counts as
+    // "following along", accounting for sub-pixel scroll rounding.
+    return panel.scrollHeight - panel.scrollTop - panel.clientHeight < 24;
+  }
+
   function typewrite(el, text, done){
-    if(reduceMotion){ el.textContent = text; if(done) done(); return; }
+    if(reduceMotion){
+      el.textContent = text;
+      panel.scrollTop = panel.scrollHeight;
+      if(done) done();
+      return;
+    }
     let i = 0;
     const speed = 14;
     (function step(){
+      // Only auto-follow if the reader hasn't scrolled away to look at
+      // something earlier in the conversation; otherwise the animation
+      // would keep yanking their view back down on every character.
+      const shouldFollow = isPanelScrolledToBottom();
       el.textContent = text.slice(0, i);
+      if(shouldFollow) panel.scrollTop = panel.scrollHeight;
       i++;
       if(i <= text.length){ setTimeout(step, speed); }
       else if(done){ done(); }
@@ -797,11 +827,11 @@ function toast(msg){
         toast('Inscription confirmée');
         form.reset();
       } else {
-        status.textContent = "Un souci est survenu — réessayez dans un instant.";
+        status.textContent = "Un souci est survenu , réessayez dans un instant.";
         status.classList.add('is-error');
       }
     } catch(err){
-      status.textContent = "Connexion impossible — vérifiez votre réseau et réessayez.";
+      status.textContent = "Connexion impossible , vérifiez votre réseau et réessayez.";
       status.classList.add('is-error');
     }
   });
